@@ -42,13 +42,15 @@ tail='''<div id="upd" hidden style="position:fixed;left:50%;bottom:12px;transfor
 '''.replace('__V__',v)
 splash='''<div id="splash"><div class="sT"><span class="a">TANQUES</span><span class="b">DE BRINQUEDO</span><em>o quintal</em></div><div class="sL">Carregando o quintal…<i></i></div></div>
 <script>
-(()=>{const s=document.getElementById('splash');if(!s)return;const t0=performance.now();let done=false;
+(()=>{const s=document.getElementById('splash');if(!s)return;let t0=0,loaded=false,armed=false,done=false;
  function hide(){if(done)return;
    if(typeof THREE==='undefined'){const l=s.querySelector('.sL');if(l)l.innerHTML='Não consegui carregar o jogo.<br>Confira a internet.<br><button onclick="location.reload()" style="margin-top:6px;font:800 15px Baloo 2,system-ui,sans-serif;padding:4px 16px;border:3px solid #2B1A0E;border-radius:12px;background:#4DB52E;color:#fff">Tentar de novo</button>';return}
    done=true;s.classList.add('out');setTimeout(()=>s.remove(),600)}
- function soon(){setTimeout(hide,Math.max(0,2200-(performance.now()-t0)))}
- if(document.readyState==='complete')soon();else addEventListener('load',soon);
- setTimeout(()=>{if(!done)hide()},9000);
+ // a abertura fica pelo menos 3 s na tela, contados a partir do momento em que ela foi mesmo desenhada
+ function check(){if(armed||!t0||!loaded)return;armed=true;setTimeout(hide,Math.max(0,3000-(performance.now()-t0)))}
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{t0=performance.now();check()}));
+ if(document.readyState==='complete'){loaded=true;check()}else addEventListener('load',()=>{loaded=true;check()});
+ setTimeout(()=>{if(!done)hide()},15000);
 })();
 </script>
 '''
