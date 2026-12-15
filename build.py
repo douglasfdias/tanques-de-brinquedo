@@ -11,6 +11,21 @@ head='''<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Tanques">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
+<link rel="preload" as="image" href="splash.jpg">
+<style>
+#splash{position:fixed;inset:0;z-index:100;background:#7fbfe8 url(splash.jpg) center/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:space-between;transition:opacity .5s ease}
+#splash.out{opacity:0;pointer-events:none}
+#splash .sT{margin-top:max(10px,env(safe-area-inset-top,0px));transform:rotate(-3deg);padding:8px 26px 10px;background:linear-gradient(#E8C792,#C99A5B);border:4px solid #2B1A0E;border-radius:10px;box-shadow:0 7px 0 #2B1A0E;text-align:center;position:relative;overflow:hidden}
+#splash .sT:before{content:"";position:absolute;left:calc(50% - 22px);top:0;bottom:0;width:44px;background:#D9382B;opacity:.9}
+#splash .sT span{position:relative;display:block;font-family:"Luckiest Guy","Arial Black",system-ui,sans-serif;-webkit-text-stroke:2px #2B1A0E;text-shadow:0 3px 0 #2B1A0E,0 5px 0 #2B1A0E}
+#splash .sT .a{font-size:min(13vh,54px);line-height:.95;color:#FFC93C}
+#splash .sT .b{font-size:min(8.5vh,36px);line-height:1.05;color:#fff}
+#splash .sT em{position:relative;display:inline-block;margin-top:5px;padding:0 12px;background:#3d8fd6;color:#fff;border:2px solid #2B1A0E;border-radius:6px;font:800 15px/1.5 'Baloo 2',system-ui,sans-serif;font-style:normal}
+#splash .sL{margin-bottom:max(12px,env(safe-area-inset-bottom,0px));padding:6px 18px 8px;background:rgba(43,26,14,.82);border:3px solid #2B1A0E;border-radius:14px;color:#fff;font:800 15px 'Baloo 2',system-ui,sans-serif;text-align:center}
+#splash .sL i{display:block;width:150px;height:9px;margin:4px auto 0;background:#5a3a1f;border-radius:6px;overflow:hidden}
+#splash .sL i:after{content:"";display:block;width:45%;height:100%;background:#4DB52E;border-radius:6px;animation:sload 1.1s ease-in-out infinite}
+@keyframes sload{0%{transform:translateX(-100%)}100%{transform:translateX(230%)}}
+</style>
 '''
 tail='''<div id="upd" hidden style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:99;background:#4DB52E;color:#fff;border:3px solid #2B1A0E;border-radius:16px;box-shadow:0 4px 0 #2B1A0E;padding:8px 16px;font:800 15px 'Baloo 2',system-ui,sans-serif;cursor:pointer">Versão nova do jogo! Toque para atualizar</div>
 <script>
@@ -22,8 +37,19 @@ tail='''<div id="upd" hidden style="position:fixed;left:50%;bottom:12px;transfor
 })();
 </script>
 '''.replace('__V__',v)
+splash='''<div id="splash"><div class="sT"><span class="a">TANQUES</span><span class="b">DE BRINQUEDO</span><em>o quintal</em></div><div class="sL">Carregando o quintal…<i></i></div></div>
+<script>
+(()=>{const s=document.getElementById('splash');if(!s)return;const t0=performance.now();let done=false;
+ function hide(){if(done)return;done=true;s.classList.add('out');setTimeout(()=>s.remove(),600)}
+ function soon(){setTimeout(hide,Math.max(0,2200-(performance.now()-t0)))}
+ if(document.readyState==='complete')soon();else addEventListener('load',soon);
+ setTimeout(hide,9000);
+})();
+</script>
+'''
 assert '</head>' in src and '</body>' in src
 out=src.replace('</head>',head+'</head>',1)
+m=re.search(r'<body[^>]*>',out);out=out[:m.end()]+'\n'+splash+out[m.end():]
 i=out.rindex('</body>');out=out[:i]+tail+out[i:]
 open('index.html','w').write(out);json.dump({'v':v},open('version.json','w'))
 print('versão',v)
