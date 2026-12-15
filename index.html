@@ -26,6 +26,8 @@ button{font-family:var(--body);cursor:pointer;color:inherit}
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preload" as="image" href="splash.jpg">
+<script>try{if(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone)document.documentElement.classList.add('app')}catch(e){}</script>
+<style>html.app #fsB{display:none!important}</style>
 <style>
 #splash{position:fixed;inset:0;z-index:100;background:#7fbfe8 url(splash.jpg) center/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:space-between;transition:opacity .5s ease}
 #splash.out{opacity:0;pointer-events:none}
@@ -2057,7 +2059,7 @@ window.__dbg={openBase,toyTub,validate,damage,w2s(x,z){const V2=new THREE.Vector
 </script>
 <div id="upd" hidden style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:99;background:#4DB52E;color:#fff;border:3px solid #2B1A0E;border-radius:16px;box-shadow:0 4px 0 #2B1A0E;padding:8px 16px;font:800 15px 'Baloo 2',system-ui,sans-serif;cursor:pointer">Versão nova do jogo! Toque para atualizar</div>
 <script>
-(()=>{const BUILD='20261215-155500';
+(()=>{const BUILD='20261215-155905';
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  const b=document.getElementById('upd');b.onclick=()=>location.reload();
  async function check(){try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD)b.hidden=false}catch(e){}}

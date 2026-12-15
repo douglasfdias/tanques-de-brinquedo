@@ -12,6 +12,8 @@ head='''<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preload" as="image" href="splash.jpg">
+<script>try{if(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone)document.documentElement.classList.add('app')}catch(e){}</script>
+<style>html.app #fsB{display:none!important}</style>
 <style>
 #splash{position:fixed;inset:0;z-index:100;background:#7fbfe8 url(splash.jpg) center/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:space-between;transition:opacity .5s ease}
 #splash.out{opacity:0;pointer-events:none}
