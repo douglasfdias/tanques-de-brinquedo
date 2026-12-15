@@ -11,6 +11,7 @@ head='''<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Tanques">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
+<style>html,body{background:#7fbfe8}</style>
 <link rel="preload" as="image" href="splash.jpg">
 <script>try{if(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone)document.documentElement.classList.add('app')}catch(e){}</script>
 <style>html.app #fsB{display:none!important}</style>
@@ -42,13 +43,18 @@ tail='''<div id="upd" hidden style="position:fixed;left:50%;bottom:12px;transfor
 splash='''<div id="splash"><div class="sT"><span class="a">TANQUES</span><span class="b">DE BRINQUEDO</span><em>o quintal</em></div><div class="sL">Carregando o quintal…<i></i></div></div>
 <script>
 (()=>{const s=document.getElementById('splash');if(!s)return;const t0=performance.now();let done=false;
- function hide(){if(done)return;done=true;s.classList.add('out');setTimeout(()=>s.remove(),600)}
+ function hide(){if(done)return;
+   if(typeof THREE==='undefined'){const l=s.querySelector('.sL');if(l)l.innerHTML='Não consegui carregar o jogo.<br>Confira a internet.<br><button onclick="location.reload()" style="margin-top:6px;font:800 15px Baloo 2,system-ui,sans-serif;padding:4px 16px;border:3px solid #2B1A0E;border-radius:12px;background:#4DB52E;color:#fff">Tentar de novo</button>';return}
+   done=true;s.classList.add('out');setTimeout(()=>s.remove(),600)}
  function soon(){setTimeout(hide,Math.max(0,2200-(performance.now()-t0)))}
  if(document.readyState==='complete')soon();else addEventListener('load',soon);
- setTimeout(hide,9000);
+ setTimeout(()=>{if(!done)hide()},9000);
 })();
 </script>
 '''
+FONT='<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Baloo+2:wght@600;700;800&display=swap">'
+if FONT in src:
+    src=src.replace(FONT,FONT.replace('rel="stylesheet"','rel="stylesheet" media="print" onload="this.media=\'all\'"')+'<noscript>'+FONT+'</noscript>',1)
 assert '</head>' in src and '</body>' in src
 out=src.replace('</head>',head+'</head>',1)
 m=re.search(r'<body[^>]*>',out);out=out[:m.end()]+'\n'+splash+out[m.end():]
