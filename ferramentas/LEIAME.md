@@ -1,0 +1,21 @@
+# Ferramentas de teste e histórico de mudanças
+
+Usadas nas conversas com o Claude para testar o jogo sem celular (Chrome sem tela via Playwright, renderização por software: serve para achar erros, medir travadas e tirar capturas, não para medir FPS real).
+
+Preparação (num ambiente novo):
+- `npm pack three@0.128.0` → copiar `package/build/three.min.js` para a pasta do jogo (os scripts servem o three.js localmente).
+- Fontes para capturas fiéis: `npm pack @fontsource/luckiest-guy @fontsource/baloo-2` e montar um `fonts.css` com @font-face em data URI (os scripts leem `/home/claude/tools/fonts.css`).
+- Os caminhos nos scripts são `/home/claude/game/...` e `/home/claude/tools/...`: ajuste se mudar.
+
+| Script | Para quê |
+|---|---|
+| `soak.py arquivo minutos battle|explore 0|1` | Simulação acelerada (relógio falso): memória, geometrias, shaders, quadros acima de 50/300 ms, distância ajudante×jogador. `show.py` resume a saída. |
+| `prof.py` | Perfil de CPU dos primeiros minutos de batalha. |
+| `drivetest.py` | Dirige o tanque contra cada objeto e mede quanto o casco entra (colisões). |
+| `audit.py` | Vista de cima com os colisores desenhados em vermelho. |
+| `watertest.py`, `watershot.py` | Poças, cortar passagem, afundar, ponte do computador; capturas da água. |
+| `vehtest.py` | Fluxo completo: garagem → retroescavadeira → cavar/despejar → caminhão → garagem destruída → entrar no veículo parado. |
+| `uishot.py arquivo saida [L A]` | Capturas da interface (início, ajustes, batalha, onda, construção, pausa, oficina). Testar 844×340 e 667×320. |
+| `look.py`, `camshot.py` | Capturas de lugares do quintal; `camshot.py` aceita um JS para rodar antes (ex.: subir a base). |
+
+`patch*.py`, `hud.html`, `audio.js`, `veh.js`, `icons.js`, `zzfxg.js`: as mudanças aplicadas em 14–15/12, guardadas como registro (o jogo atual já as contém).
