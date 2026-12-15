@@ -16,6 +16,11 @@ Preparação (num ambiente novo):
 | `watertest.py`, `watershot.py` | Poças, cortar passagem, afundar, ponte do computador; capturas da água. |
 | `vehtest.py` | Fluxo completo: garagem → retroescavadeira → cavar/despejar → caminhão → garagem destruída → entrar no veículo parado. |
 | `uishot.py arquivo saida [L A]` | Capturas da interface (início, ajustes, batalha, onda, construção, pausa, oficina). Testar 844×340 e 667×320. |
+| `harness.py` | Base comum dos testes novos (abre o jogo com relógio falso e three.js local). |
+| `ringtest.py`, `moundtest.py` | Tanque cercado de morros / subindo morros e saindo de buracos (bug do tanque preso). |
+| `buildtest.py`, `pertype.py` | Constrói muita coisa e mede malhas, texturas e memória (bug do jogo que fechava). |
+| `savetest.py` | Salvar mundo pela pausa, voltar ao início, abrir em Meus mundos e conferir o que voltou. |
+| `uismall.py` | Capturas da tela inicial, pausa e salvar em 667×320. |
 | `look.py`, `camshot.py` | Capturas de lugares do quintal; `camshot.py` aceita um JS para rodar antes (ex.: subir a base). |
 
 `patch*.py`, `hud.html`, `audio.js`, `veh.js`, `icons.js`, `zzfxg.js`: as mudanças aplicadas em 14–15/12, guardadas como registro (o jogo atual já as contém).

@@ -246,7 +246,14 @@ button{font-family:var(--body);cursor:pointer;color:inherit}
 .mode .toy{font-size:29px;color:#fff;line-height:1.1}
 .mode.bt{background:linear-gradient(#FF7A6E,#E63B2E);color:#FFE7C2}.mode.ex{background:linear-gradient(#FFE58A,#FFC72C);color:#5a3a10}
 .mode:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
-.small2{display:flex;gap:10px;justify-content:flex-end}
+.small2{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.pill.wbtn{background:#FFD23F}.pill.go{background:#4DB52E;color:#fff}
+.pmenu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 8px}.pmenu .pill{height:48px;font-size:16px}
+.wlist{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto;padding:2px 2px 6px}
+.wrow{display:flex;gap:8px;align-items:stretch}.wrow .wplay{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:6px 12px;background:var(--cream);border:3px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink);color:var(--ink)}
+.wrow .wplay .toy{font-size:19px;color:var(--ink)}.wrow .wplay small{font:700 12px var(--body);color:#6a4a2a}
+.wrow .wdel{min-width:48px;border:3px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink);background:#f2ede2;font:800 13px var(--body);color:var(--ink)}.wrow.sure .wdel{background:#E63B2E;color:#fff;padding:0 10px}
+.wsave{display:flex;gap:10px}.wsave input{flex:1;min-width:0;height:44px;padding:0 12px;border:3px solid var(--ink);border-radius:12px;font:800 17px var(--body);color:var(--ink);background:#fff}
 .pill{height:42px;padding:0 15px;border-radius:21px;background:var(--cream);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);font:800 15px var(--body)}
 #ov.start #ovT,#ov.start #go{display:none}
 body.atstart .hud,body.atstart .joy{display:none}
@@ -504,9 +511,9 @@ function ramp(x0,z0,x1,z1,w,y0,y1,col){const L=Math.hypot(x1-x0,z1-z0),dx=(x1-x0
   const L3=Math.hypot(L,y1-y0),m=bookMats(col);mesh(BX(L3,.3,w),[m.pg,m.sp,m.cov,m.cc,m.pg,m.pg],0,0,0,tilt);
   const s=addSurf(cx,cz,dx,dz,L/2,w/2,y0,y1,T.RAMP);Object.assign(s,{g,hp:6,col});return s}
 function ruler(x0,z0,x1,z1,y){const L=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)/L,dz=(z1-z0)/L,cx=(x0+x1)/2,cz=(z0+z1)/2;
-  const cv=document.createElement('canvas');cv.width=512;cv.height=64;const c=cv.getContext('2d');c.fillStyle='#ffd23f';c.fillRect(0,0,512,64);c.fillStyle='#3a2a1a';
+  if(!ruler.top){const cv=document.createElement('canvas');cv.width=512;cv.height=64;const c=cv.getContext('2d');c.fillStyle='#ffd23f';c.fillRect(0,0,512,64);c.fillStyle='#3a2a1a';
   for(let i=0;i<=100;i++){const x=6+i*5;c.fillRect(x,0,1.5,i%10===0?26:i%5===0?18:11);if(i%10===0&&i<100){c.font='bold 13px sans-serif';c.fillText(String(i/10),x+3,40)}}
-  const tex=new THREE.CanvasTexture(cv);const top=new THREE.MeshPhongMaterial({map:tex,shininess:70,specular:0x444444}),side=mat('#e8bf2c');
+  ruler.top=new THREE.MeshPhongMaterial({map:new THREE.CanvasTexture(cv),shininess:70,specular:0x444444})}const top=ruler.top,side=mat('#e8bf2c');
   const m=new THREE.Mesh(BX(L,.18,1.8),[side,side,top,side,side,side]);m.position.set(cx,y-.09,cz);m.rotation.y=Math.atan2(-dz,dx);scene.add(m);
   const s=addSurf(cx,cz,dx,dz,L/2,.9,y,y,T.BRIDGE);Object.assign(s,{g:m,hp:6,col:'#ffd23f'});return s}
 const BOOKCOL=['#d9473f','#3a7bd5','#2f9a5a','#8a4fd0','#e8a13a'];
@@ -1112,7 +1119,7 @@ function makeTank(col,dark){const g=new THREE.Group(),tilt=new THREE.Group(),tg=
   mesh(CY(.16,.16,.08,12),dark,.18,.55,.22,tg);const bar=mesh(CY(.1,.12,1.15,14),dark,.98,.2,0,tg,{shininess:90});bar.rotation.z=Math.PI/2;const mz=mesh(CY(.16,.16,.26,14),dark,1.58,.2,0,tg);mz.rotation.z=Math.PI/2;
   mesh(CY(.02,.02,1.1,5),'#2a2f45',-.35,.95,-.3,tg);const fl=mesh(BX(.02,.22,.34),'#ffd23f',-.35,1.38,-.13,tg);
   scene.add(g);PROT.add(tg);mergeGroup(tilt);PROT.delete(tg);mergeGroup(tg);PROT.add(tg);PROT.add(tilt);return{g,tilt,tg}}
-const tank=Object.assign(makeTank('#3a7bd5','#24539a'),{x:B1.x+6,z:B1.z+1,y:.7,gy:.7,vx:0,vz:0,head:0,aim:0,cd:0});
+const tank=Object.assign(makeTank('#3a7bd5','#24539a'),{x:B1.x+6,z:B1.z+1,y:.7,gy:.7,vx:0,vz:0,head:0,aim:0,cd:0});const TSC=1.15;tank.g.scale.setScalar(TSC);// o tanque do jogador é um pouco maior que os outros (pedido das crianças)
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(1.3,20),new THREE.MeshBasicMaterial({color:'#000000',transparent:true,opacity:.22,depthWrite:false}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);shadow.visible=false;
 const aimDot=new THREE.Mesh(new THREE.RingGeometry(.5,.8,24),new THREE.MeshBasicMaterial({color:'#ff5a4e',transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}));aimDot.rotation.x=-Math.PI/2;aimDot.visible=false;scene.add(aimDot);
 const marker=new THREE.Mesh(new THREE.ConeGeometry(.3,.55,4),new THREE.MeshBasicMaterial({color:'#ffd23f',depthTest:false,transparent:true}));marker.rotation.x=Math.PI;marker.renderOrder=999;scene.add(marker);
@@ -1418,8 +1425,13 @@ function validate(c){const p=PIECES.find(q=>q.id===piece),dist=Math.hypot(c.x-ta
   if(Math.hypot(c.x-tank.x,c.z-tank.z)<1.8)return'Saia de cima primeiro';
   if(overlaps(c.x,c.z,piece==='wall'?.45:(piece==='repair'||piece==='shield')?1.7:.9))return'Já tem algo aí';
   return''}
-function tryPlace(sx,sy){const c=pick(sx,sy);if(!c)return;let x=c.x,z=c.z;if(piece==='wall'){x=Math.floor(x)+.5;z=Math.floor(z)+.5}
-  const cc={x,z,y:c.y};const why=validate(cc);
+// cada construção nova vira poucas malhas (uma por cor): muitas construções não pesam mais no celular
+let LASTC=null;
+function tryPlace(sx,sy,W0){const o0=OBS.length,s0=SURF.length,tx=tank.x,tz=tank.z;LASTC=null;tryPlace0(sx,sy,W0);const no=OBS.slice(o0).filter(o=>!o.mobile&&o.team==='p'),ns=SURF.slice(s0);
+  for(const o of no)if(o.g&&!o.tank)mergeGroup(o.g);for(const s2 of ns)if(s2.g)mergeGroup(s2.g);
+  if(LASTC&&(no.length||ns.length))BUILT.push({p:piece,x:+LASTC.x.toFixed(2),z:+LASTC.z.toFixed(2),tx:+tx.toFixed(2),tz:+tz.toFixed(2),o:no,s:ns})}
+function tryPlace0(sx,sy,W0){const c=W0||pick(sx,sy);if(!c)return;let x=c.x,z=c.z;if(piece==='wall'){x=Math.floor(x)+.5;z=Math.floor(z)+.5}
+  LASTC={x:c.x,z:c.z};const cc={x,z,y:c.y};const why=LOADW?null:validate(cc);
   ghost.position.set(x,ground(x,z).y+.6,z);ghost.scale.set(1,1.2,1);ghost.visible=true;ghost.material.color.set(why?'#ff5a4e':'#5cff7a');ghostT=.7;
   if(why){toast(why);sfx('err');return}
   const p=PIECES.find(q=>q.id===piece);pcs-=p.c;updRes();sfx('build');sfx('pling');vib(20);NAV.dirty=true;
@@ -1587,8 +1599,13 @@ function updTank(dt){
   let sp=maxSp()*TI[ty][2]*Math.max(.6,1-.07*(ANT.biters||0))*(PL.veh==='dig'?.82:1);
   if(ml>.05){const ax=tank.x+mx/ml*.9,az=tank.z+my/ml*.9,gr=(ground(ax,az).y-g0.y)/.9;sp*=clamp(1-gr*.35,.65,1.2)}
   tank.vx+=(mx*sp-tank.vx)*Math.min(1,9*dt);tank.vz+=(my*sp-tank.vz)*Math.min(1,9*dt);
-  if(Math.abs(tank.vx)>.01){const r=ahead(tank.x,tank.z,Math.sign(tank.vx),0);if(r<0)tank.x+=tank.vx*dt;else{blockMsg(r);tank.vx=0}}
-  if(Math.abs(tank.vz)>.01){const r=ahead(tank.x,tank.z,0,Math.sign(tank.vz));if(r<0)tank.z+=tank.vz*dt;else{blockMsg(r);tank.vz=0}}
+  // se o jogador insiste e o tanque fica preso num degrau (morrinho, buraco), depois de 0,6 s ele escala devagar: nunca fica preso para sempre
+  const climb=tank.stuck>.6;let stepBlk=false;
+  if(Math.abs(tank.vx)>.01){const r=ahead(tank.x,tank.z,Math.sign(tank.vx),0);if(r<0)tank.x+=tank.vx*dt;else if(r===2&&climb)tank.x+=tank.vx*dt*.55;else{if(r===2)stepBlk=true;blockMsg(r);tank.vx=0}}
+  if(Math.abs(tank.vz)>.01){const r=ahead(tank.x,tank.z,0,Math.sign(tank.vz));if(r<0)tank.z+=tank.vz*dt;else if(r===2&&climb)tank.z+=tank.vz*dt*.55;else{if(r===2)stepBlk=true;blockMsg(r);tank.vz=0}}
+  if(ml>.05&&(stepBlk||climb)&&Math.hypot(tank.x-(tank.px??tank.x),tank.z-(tank.pz??tank.z))<dt*1.2)tank.stuck=(tank.stuck||0)+dt;else if(!climb||ml<=.05)tank.stuck=0;
+  if(climb&&ml>.05&&!stepBlk&&Math.hypot(tank.x-tank.px,tank.z-tank.pz)>dt*2)tank.stuck=Math.max(0,tank.stuck-dt*.5);
+  tank.px=tank.x;tank.pz=tank.z;
   pushOut();mow(tank.x,tank.z,1.25,tank.head);trackMarks(dt,ty)
   bumpT-=dt;
   const g1=ground(tank.x,tank.z),gy=Math.max(g1.y,-.45);
@@ -1606,8 +1623,8 @@ function updTank(dt){
   tank.cd-=dt;tank.rec=Math.max(0,(tank.rec||0)-dt*1.5);{const r=tank.tg.rotation.y;tank.tg.position.x=-Math.cos(r)*tank.rec;tank.tg.position.z=Math.sin(r)*tank.rec}
   aimDot.visible=(sticks.a||mouse.down)&&!building&&aim!=null;if(aimDot.visible){const a2=tank.head+tank.tg.rotation.y,rr=PL.veh==='dig'?clamp(rng*.32,2.6,4.6):rng,ax=tank.x+Math.cos(a2)*rr,az=tank.z-Math.sin(a2)*rr;aimDot.position.set(ax,Math.max(ground(ax,az).y,0)+.12,az)}
   if(PL.veh==='dig'){digRam(dt);animDig(dt);if(fire&&tank.cd<=0&&!building){tank.cd=.6;digAction(tank.head+tank.tg.rotation.y,rng)}fire=false}
-  if(fire&&tank.cd<=0&&!building){tank.cd=fireCd();const a=tank.head+tank.tg.rotation.y,muz=tank.y+1;
-    shoot(tank.x+Math.cos(a)*1.75,muz,tank.z-Math.sin(a)*1.75,a,Math.max(2,rng-1.75),'#ffd23f','p',dmg());tank.rec=.24;muzzle(tank.x+Math.cos(a)*1.9,muz,tank.z-Math.sin(a)*1.9,a);sfx('shoot');part(tank.x+Math.cos(a)*1.9,muz,tank.z-Math.sin(a)*1.9,'#ffffff',Math.cos(a)*3,0,-Math.sin(a)*3,.08,0,1.6)}
+  if(fire&&tank.cd<=0&&!building){tank.cd=fireCd();const a=tank.head+tank.tg.rotation.y,ks=PL.veh==='tank'?TSC:1,muz=tank.y+ks,L1=1.75*ks,L2=1.9*ks;
+    shoot(tank.x+Math.cos(a)*L1,muz,tank.z-Math.sin(a)*L1,a,Math.max(2,rng-L1),'#ffd23f','p',dmg());tank.rec=.24;muzzle(tank.x+Math.cos(a)*L2,muz,tank.z-Math.sin(a)*L2,a);sfx('shoot');part(tank.x+Math.cos(a)*L2,muz,tank.z-Math.sin(a)*L2,'#ffffff',Math.cos(a)*3,0,-Math.sin(a)*3,.08,0,1.6)}
   dustT-=dt;if(spd>1.2&&dustT<=0){const wet=ty===T.SHALLOW||ty===T.MUD;dustT=wet?.04:.09;const bx=tank.x-ch*.9,bz=tank.z-sh*.9;
     const col={0:'#7cc94a',1:'#5cbf3f',2:'#c9905a',3:'#f0dca0',4:'#5a3c22',5:'#ffffff',7:'#ffffff',8:'#ffffff',9:'#ffffff'}[ty]||'#ccc';
     part(bx+rnd(-.3,.3),tank.y+.15,bz+rnd(-.3,.3),col,rnd(-.6,.6),ty===T.SHALLOW?rnd(2,3.5):rnd(.5,1.5),rnd(-.6,.6),.5,ty===T.SHALLOW?8:1,.8)}
@@ -1928,17 +1945,20 @@ const START='<div class="box"><div><div class="title"><span class="toy t1">TANQU
  '<div class="pk"><span>Dificuldade</span><button class="dif" data-d="facil" aria-label="Fácil">'+STAR+'</button><button class="dif on" data-d="normal" aria-label="Normal">'+STAR+'</button><button class="dif" data-d="dificil" aria-label="Difícil">'+STAR+'</button><b class="dname" id="dname">Normal</b></div></div></div>'+
  '<div class="tags"><button class="mode bt" data-m="battle"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/></svg><span class="toy">BATALHA</span>Defenda a caixa e pegue a bandeira</button>'+
  '<button class="mode ex" data-m="explore"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B1A0E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span class="toy">EXPLORAR</span>Passeie, junte e construa à vontade</button>'+
- '<div class="small2"><button class="pill" data-v="help">Como jogar</button><button class="pill" data-v="set" aria-label="Ajustes">Ajustes</button></div></div></div>';
+ '<div class="small2"><button class="pill wbtn" data-v="worlds">Meus mundos</button><button class="pill" data-v="help">Como jogar</button><button class="pill" data-v="set" aria-label="Ajustes">Ajustes</button></div></div></div>';
 let ovView='start';
 function showOv(){$('#ov').classList.remove('start');$('#ov').hidden=false}
 function showStart(){document.body.classList.add('atstart');ovView='start';$('#ov').classList.add('start');$('#ov').hidden=false;$('#ovB').innerHTML=START;$('#blurT').hidden=true;$('#go').hidden=true;markDiff()}
-function showSub(v){$('#ov').classList.remove('start');$('#ovT').textContent=v==='help'?'Como jogar':v==='set'?'Ajustes':'Pausa';
-  $('#ovB').innerHTML=v==='help'?HELP:v==='pause'?'<div class="small2" style="justify-content:flex-start;margin:4px 0 8px"><button class="pill" data-v="help">Como jogar</button><button class="pill" data-v="menu">Menu inicial</button></div>':'';
+function showSub(v){$('#ov').classList.remove('start');$('#ovT').textContent=v==='help'?'Como jogar':v==='set'?'Ajustes':v==='worlds'?'Meus mundos':v==='save'?'Salvar mundo':'Pausa';
+  $('#ovB').innerHTML=v==='help'?HELP:v==='worlds'?worldsHTML():v==='save'?saveHTML():v==='pause'?'<div class="pmenu"><button class="pill go" data-v="cont">Continuar jogo</button><button class="pill wbtn" data-v="save">Salvar mundo</button><button class="pill" data-v="menu">Voltar à tela de início</button><button class="pill" data-v="help">Como jogar</button></div>'+(WORLD&&WORLD.id!=='auto'?'<p class="small">Mundo: <b>'+esc(WORLD.name)+'</b>. O jogo salva sozinho a cada minuto.</p>':'<p class="small">O jogo guarda sozinho o <b>Último jogo</b> a cada minuto. Para ter um mundo com nome, toque em <b>Salvar mundo</b>.</p>'):'';
   $('#blurT').hidden=!(v==='set'||v==='pause');$('#go').hidden=false;$('#go').textContent=startT?'Continuar':'Voltar';ovView=v;$('#ov').hidden=false}
 function markDiff(){const k=['facil','normal','dificil'],i=k.indexOf(Object.keys(DIFF).find(q=>DIFF[q]===DF));document.querySelectorAll('.dif').forEach((b,j)=>{b.classList.toggle('lit',j<=i);b.classList.toggle('on',j===i)});const dn=$('#dname');if(dn)dn.textContent=DF.n;
   document.querySelectorAll('.hlp').forEach(b=>b.classList.toggle('on',+b.dataset.h===allyN))}
 showStart();
-$('#ovB').addEventListener('click',e=>{const h=e.target.closest('.hlp');if(h){allyN=+h.dataset.h;document.querySelectorAll('.hlp').forEach(b=>b.classList.toggle('on',b===h));return}const d=e.target.closest('.dif');if(d){DF=DIFF[d.dataset.d];markDiff();return}const pv=e.target.closest('[data-v]');if(pv){const v=pv.dataset.v;if(v==='menu'){location.reload();return}showSub(v);return}
+$('#ovB').addEventListener('click',e=>{const h=e.target.closest('.hlp');if(h){allyN=+h.dataset.h;document.querySelectorAll('.hlp').forEach(b=>b.classList.toggle('on',b===h));return}const d=e.target.closest('.dif');if(d){DF=DIFF[d.dataset.d];markDiff();return}const pv=e.target.closest('[data-v]');if(pv){const v=pv.dataset.v;if(v==='menu'){saveWorld(null,true);location.reload();return}if(v==='cont'){$('#go').click();return}showSub(v);return}
+  const wp=e.target.closest('[data-w]');if(wp){openWorld(wp.dataset.w);return}
+  const wd=e.target.closest('[data-wd]');if(wd){const row=wd.closest('.wrow');if(!row.classList.contains('sure')){row.classList.add('sure');wd.innerHTML='Apagar?';return}delWorld(wd.dataset.wd);showSub('worlds');return}
+  if(e.target.closest('#wsaveB')){const nm=($('#wname').value||'').trim()||'Meu mundo';if(saveWorld(nm,false)){toast('💾 Mundo "'+nm+'" salvo!');sfx('pling');showSub('pause')}return}
   const m=e.target.closest('.mode');if(m)startGame(m.dataset.m)});
 function startGame(m){initAudio();document.body.classList.remove('atstart');MODE=m;$('#ov').hidden=true;$('#ov').classList.remove('start');$('#go').hidden=false;$('#go').textContent='Continuar';paused=false;last=performance.now();if(!startT)startT=performance.now();
   if(m==='battle'){$('#hpC').hidden=false;$('#baseC').hidden=false;PL.hp=PL.max;updHP();updBase();AI.waveT=DF.first;navBuild();for(let i=0;i<allyN;i++)spawnAlly(i);if(allyN){$('#allyC').hidden=false;updAllyC()}banner('BATALHA!','Dificuldade '+DF.n+'. O 1º ataque vem em '+DF.first+' s')}else banner('EXPLORAR','Passeie, junte pecinhas e construa','good')}
@@ -2059,12 +2079,79 @@ depthPaint(0,0,W,D);
 // prepara todos os shaders já no carregamento, para nada travar quando um objeto novo aparece na tela
 {const tl=circleLine(0,0,1,'#ffffff');try{renderer.compile(scene,camera);renderer.compile(pscene,pcam)}catch(e){}dropLine(tl)}
 requestAnimationFrame(frame);
+/* ================= MUNDOS SALVOS ================= */
+// O mapa é gerado sempre igual (semente fixa); um mundo salvo guarda só o que mudou: terreno, objetos quebrados, construções, base, melhorias e veículos.
+const OBS0=OBS.length,SURF0=SURF.length,DEAD0=new Set(),HP0=OBS.map(o=>o.hp);OBS.forEach((o,i)=>{if(o.dead)DEAD0.add(i)});
+const q16=()=>{const a=new Int16Array(GH.length);for(let i=0;i<GH.length;i++)a[i]=Math.round(GH[i]*1000);return a};
+const q8c=()=>{const a=new Uint8Array(tcol.length);for(let i=0;i<tcol.length;i++)a[i]=Math.round(clamp(tcol[i],0,1)*255);return a};
+const GH0=q16(),TYG0=TYG.slice(),TC0=q8c();
+const BUILT=[];let LOADW=false,WORLD=null;// WORLD = {id,name} do mundo que está sendo jogado
+function b64(u){let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+function ub64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function encDiff(cur,base){const out=[];const vu=v=>{while(v>127){out.push(v&127|128);v=Math.floor(v/128)}out.push(v)};let i=0;const n=cur.length;
+  while(i<n){let z=0;while(i<n&&cur[i]===base[i]){z++;i++}vu(z);if(i>=n)break;const s=i;while(i<n&&cur[i]!==base[i])i++;vu(i-s);for(let k=s;k<i;k++){const d=cur[k]-base[k];vu(d<0?-d*2-1:d*2)}}
+  return b64(Uint8Array.from(out))}
+function decDiff(str,base){const b=ub64(str),out=base.slice();let p=0,i=0;const ru=()=>{let v=0,m=1,c;do{c=b[p++];v+=(c&127)*m;m*=128}while(c&128);return v};
+  while(p<b.length&&i<out.length){i+=ru();if(p>=b.length)break;const L=ru();for(let k=0;k<L;k++,i++){const z=ru();out[i]=base[i]+(z&1?-(z+1)/2:z/2)}}return out}
+function worldData(){const r={v:1,mode:MODE,diff:Object.keys(DIFF).find(k=>DIFF[k]===DF)||'normal',allyN,pcs,mbs,lvl:base.lvl,up:{...UP},aup:ALLY.map(a=>({...a.up})),
+  veh:Object.keys(VEH).filter(k=>k!=='tank'&&VEH[k].st!=='none'),tank:[+tank.x.toFixed(2),+tank.z.toFixed(2)],plHp:PL.hp,baseHp:BASEO?BASEO.hp:0,
+  gh:encDiff(q16(),GH0),tyg:encDiff(TYG,TYG0),tc:encDiff(q8c(),TC0),dead:[],hp:[],sdead:[],built:[],et:[],ai:{n:AI.waveN,k:AI.kills,m:AI.money},el:startT?Math.round((performance.now()-startT)/1000):0};
+  for(let i=0;i<OBS0;i++){const o=OBS[i];if(o.isBase)continue;if(o.dead&&!DEAD0.has(i))r.dead.push(i);else if(!o.dead&&o.hp!=null&&o.hp!==HP0[i]&&!o.mobile)r.hp.push([i,+o.hp.toFixed(2)])}
+  for(let i=0;i<SURF0;i++)if(SURF[i].dead)r.sdead.push(i);
+  for(const b of BUILT){if(b.o.length&&b.o.every(o=>o.dead))continue;if(!b.o.length&&b.s.length&&b.s.every(s=>s.dead))continue;r.built.push([b.p,b.x,b.z,b.tx,b.tz])}
+  OBS.forEach(o=>{if(o.reinf&&!o.dead)r.et.push([+o.x.toFixed(2),+o.z.toFixed(2)])});return r}
+// lista de mundos: tq_worlds = [{id,name,mode,lvl,t}]; cada mundo em tq_w_<id>
+function worldList(){try{return JSON.parse(localStorage.getItem('tq_worlds')||'[]')}catch(e){return[]}}
+function saveWorld(name,auto){if(!startT||won)return false;const id=auto?(WORLD?WORLD.id:'auto'):(WORLD&&WORLD.id!=='auto'?WORLD.id:'w'+Date.now().toString(36));const nm=name||(WORLD?WORLD.name:'Último jogo');
+  try{const d=worldData();d.name=nm;localStorage.setItem('tq_w_'+id,JSON.stringify(d));const L=worldList().filter(w=>w.id!==id);L.unshift({id,name:nm,mode:MODE,lvl:base.lvl,t:Date.now(),n:d.built.length});localStorage.setItem('tq_worlds',JSON.stringify(L));
+    if(!auto||WORLD)WORLD={id,name:nm};return true}catch(e){if(!auto)toast('Não deu para salvar: o celular está sem espaço para mundos. Apague um mundo antigo');return false}}
+function delWorld(id){try{localStorage.removeItem('tq_w_'+id);localStorage.setItem('tq_worlds',JSON.stringify(worldList().filter(w=>w.id!==id)))}catch(e){}}
+function openWorld(id){try{sessionStorage.setItem('tq_load',id)}catch(e){}location.reload()}
+function applyWorld(r){const S={toast,banner,sfx,vib};toast=banner=sfx=vib=()=>{};LOADW=true;
+  try{const gh=decDiff(r.gh,GH0);for(let i=0;i<GH.length;i++)if(gh[i]!==GH0[i])GH[i]=gh[i]/1000;
+    const ty=decDiff(r.tyg,TYG0);for(let j=0;j<D;j++)for(let i=0;i<W;i++){const k=j*W+i;if(ty[k]!==TYG0[k]){TYG[k]=ty[k];mmPix(i,j)}}
+    const tc=decDiff(r.tc,TC0);for(let i=0;i<tcol.length;i++)if(tc[i]!==TC0[i])tcol[i]=tc[i]/255;
+    for(let k=0;k<tpos.count;k++)tpos.setY(k,terrH((k%VW)/RS,Math.floor(k/VW)/RS));tpos.needsUpdate=true;TG.attributes.color.needsUpdate=true;
+    depthPaint(0,0,W,D);DIRTY.i0=0;DIRTY.j0=0;DIRTY.i1=W*RS;DIRTY.j1=D*RS;normDirty=true;surfDirty=true;NAV.dirty=true;
+    r.dead.forEach(i=>{const o=OBS[i];if(!o||o.dead)return;o.dead=true;if(o.g&&!o.keep){scene.remove(o.g);disposeObj(o.g);o.gone=true}});
+    r.hp.forEach(([i,h])=>{if(OBS[i]&&!OBS[i].dead)OBS[i].hp=h});
+    r.sdead.forEach(i=>{const s=SURF[i];if(s&&!s.dead){s.dead=true;scene.remove(s.g);disposeObj(s.g)}});
+    pcs=1e6;mbs=1e6;while(base.lvl<r.lvl&&base.lvl<BMAX)levelUp();
+    const tx=tank.x,tz=tank.z,pp=piece;for(const[p,x,z,bx,bz]of r.built){piece=p;tank.x=bx;tank.z=bz;try{tryPlace(0,0,{x,z,y:ground(x,z).y})}catch(e){}}piece=pp;tank.x=tx;tank.z=tz;
+    if(GAR&&!GAR.dead)r.veh.forEach(k=>{const v=VEH[k];if(v){v.st='garage';v.hp=v.max}});
+    Object.assign(UP,r.up);PL.max=6+(UP.armor||0);VEH.tank.max=PL.max;PL.hp=clamp(r.plHp||PL.max,1,PL.max);
+    ALLY.forEach((a,i)=>{if(r.aup&&r.aup[i]){a.up=r.aup[i];a.max=6+(a.up.armor||0);a.mhp=a.max;a.hp=a.max}});
+    pcs=r.pcs;mbs=r.mbs;tank.x=r.tank[0];tank.z=r.tank[1];tank.vx=tank.vz=0;tank.y=ground(tank.x,tank.z).y;
+    if(BASEO&&r.baseHp>0)BASEO.hp=r.baseHp;
+    if(MODE==='battle'){AI.waveN=r.ai.n;AI.kills=r.ai.k;AI.money=r.ai.m;AI.waveT=Math.max(AI.waveT,45);(r.et||[]).forEach(([x,z])=>buildEnemyTower(x,z))}
+    startT=performance.now()-(r.el||0)*1000}
+  finally{LOADW=false;toast=S.toast;banner=S.banner;sfx=S.sfx;vib=S.vib}
+  updRes();updBase();if(MODE==='battle')updHP();if(ALLY.length)updAllyC()}
+// salvar sozinho: a cada minuto e quando o app vai para o fundo (fechar, trocar de app)
+setInterval(()=>{if(startT&&!won&&!paused)saveWorld(null,true)},60000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&startT&&!won)saveWorld(null,true)});
+addEventListener('pagehide',()=>{if(startT&&!won)saveWorld(null,true)});
+// se o celular derrubar o 3D (pouca memória), salva e mostra um aviso para voltar de onde parou
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();const ok=saveWorld(null,true);paused=true;
+  const d=document.createElement('div');d.id='lostGL';d.innerHTML='<div class="sheet" style="max-width:420px;text-align:center"><h2 class="toy" style="margin:4px 0 6px">Ops! O celular cansou</h2><p class="small">'+(ok?'Seu mundo foi salvo.':'')+' Toque para voltar a jogar.</p><button class="pill" style="background:#4DB52E;color:#fff">Voltar a jogar</button></div>';
+  d.style.cssText='position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:rgba(43,26,14,.6)';d.querySelector('button').onclick=()=>{ok&&WORLD?openWorld(WORLD.id):ok?openWorld('auto'):location.reload()};document.body.appendChild(d)});
+const MODEN={battle:'Batalha',explore:'Explorar'};
+function fmtDate(t){const d=new Date(t);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function worldsHTML(){const L=worldList();if(!L.length)return'<p class="small">Ainda não tem nenhum mundo salvo. Comece um jogo e, na pausa, toque em <b>Salvar mundo</b>. O jogo também guarda sozinho o <b>Último jogo</b>.</p>';
+  return'<div class="wlist">'+L.map(w=>'<div class="wrow"><button class="wplay" data-w="'+esc(w.id)+'"><span class="toy">'+esc(w.name)+'</span><small>'+(MODEN[w.mode]||'')+' · base Nv'+(w.lvl||1)+' · '+fmtDate(w.t)+'</small></button><button class="wdel" data-wd="'+esc(w.id)+'" aria-label="Apagar '+esc(w.name)+'">'+
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1A0E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>').join('')+'</div>'}
+function saveHTML(){const nm=WORLD&&WORLD.id!=='auto'?WORLD.name:'Meu mundo '+(worldList().filter(w=>w.id!=='auto').length+1);
+  return'<p class="small">Dê um nome para o seu mundo. Depois é só abrir em <b>Meus mundos</b>, na tela de início.</p><div class="wsave"><input id="wname" maxlength="24" value="'+esc(nm)+'" aria-label="Nome do mundo"><button class="pill go" id="wsaveB">Salvar</button></div>'}
 window.__dbg={openBase,toyTub,validate,damage,w2s(x,z){const V2=new THREE.Vector3(x,ground(x,z).y,z).project(camera);return[(V2.x+1)/2*SW,(1-V2.y)/2*SH]},VEH,DIG,get TRUCK(){return TRUCK},get GAR(){return GAR},drive,buildVeh,digAction,dumpAction,moundAt,openGar,closeGar,garageLost,vehScan,get vehNear(){return vehNear},tryPlace,setPiece(p){piece=p},levelUp,base,addPcs(n,m){pcs+=n;mbs+=m;updRes()},AC:()=>AC,MASTER:()=>MASTER,SFXD,sfx,MUS,IB,setCam(lv,yaw){camLv=lv;zoomT=CAML[lv][0];camYaw=camYawT=yaw},crossOpen,isDeep,bridgeSpot,enemyBridge,sendWave,destroySurf,GH,get TYG(){return TYG},CROSS,obsHit,obsPush,canBe,get PLs(){return PL},hullPush,B1,B2,set camLv(v){camLv=v;zoomT=CAML[v][0]},damage,obsHit,ALLY,BUBBLE,get camYaw(){return camYaw},set camYawT(v){camYawT=v},set zoomT(v){zoomT=v},UP,spawnAlly,buildEnemyTower,MSPOTS,PICK,ANT,SOLD,shoot,crater,mergeInfo,get QUAL(){return QUAL},renderer,scene,NAV,field,fieldDir,fval,enemyTarget,ground,terrH,AI,PL,get MODE(){return MODE},VAC,CAT,applyTOD,cellType,tank,keys,get pcs(){return pcs},set pcs(v){pcs=v;updRes()},get mbs(){return mbs},set mbs(v){mbs=v;updRes()},toggleBuild,tryPlace,pick,camera,PTS,OBS,SURF,ground,selPiece:p=>{piece=p;refreshPal()},levelUp,get won(){return won},get building(){return building}};
+{let id=null;try{id=sessionStorage.getItem('tq_load');sessionStorage.removeItem('tq_load')}catch(e){}
+ if(id){let r=null;try{r=JSON.parse(localStorage.getItem('tq_w_'+id))}catch(e){}
+  if(r){DF=DIFF[r.diff]||DIFF.normal;allyN=r.allyN|0;startGame(r.mode==='battle'?'battle':'explore');applyWorld(r);WORLD={id,name:r.name||'Último jogo'};setTimeout(()=>banner(WORLD.name.toUpperCase(),'Mundo carregado. Bom jogo!','good'),1600)}}}
 })();
 </script>
 <div id="upd" hidden style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:99;background:#4DB52E;color:#fff;border:3px solid #2B1A0E;border-radius:16px;box-shadow:0 4px 0 #2B1A0E;padding:8px 16px;font:800 15px 'Baloo 2',system-ui,sans-serif;cursor:pointer">Versão nova do jogo! Toque para atualizar</div>
 <script>
-(()=>{const BUILD='20261215-163403';
+(()=>{const BUILD='20261215-194617';
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  const b=document.getElementById('upd');b.onclick=()=>location.reload();
  async function check(){try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD)b.hidden=false}catch(e){}}
