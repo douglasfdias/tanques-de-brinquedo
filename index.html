@@ -1598,7 +1598,7 @@ function crater(x,z,r,dep,col){markDirty(x-r-1,z-r-1,x+r+1,z+r+1);const i0=Math.
     const t=(1-(d/r)**2)*(col?.8:.45);tcol[k*3]=lerp(tcol[k*3],tc.r,t);tcol[k*3+1]=lerp(tcol[k*3+1],tc.g,t);tcol[k*3+2]=lerp(tcol[k*3+2],tc.b,t)}
   for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){if(i>=W||j>=D||Math.hypot(i+.5-x,j+.5-z)>r)continue;const k=j*W+i,h=terrH(i+.5,j+.5);
     if(h<DEEP_H){if(TYG[k]!==T.DEEP){TYG[k]=T.DEEP;mmPix(i,j);NAV.dirty=true}}else if(h<0){if(TYG[k]!==T.SHALLOW){TYG[k]=T.SHALLOW;mmPix(i,j)}}else if(col==='#5a3c22'){TYG[k]=T.MUD;mmPix(i,j)}}
-  if(!col)paintTerr(x,z,r*.55,'#241c16',.9,true);waterTint(x,z,r+.5);normDirty=true;surfDirty=true;drownGrass(x,z,r+.6);mow(x,z,r);antsCrater(x,z,r);sinkCheck(x,z,r+.5)}
+  if(!col)paintTerr(x,z,r*.55,'#241c16',.9,true);waterTint(x,z,r+.5);normDirty=true;surfDirty=true;drownGrass(x,z,r+.6);mow(x,z,r);if(BURON)buriedCheck(x,z,r);antsCrater(x,z,r);sinkCheck(x,z,r+.5)}
 // chão que vira água: a grama some e sobram folhinhas e pedacinhos de grama boiando
 const FLOAT=[],FLG=new THREE.BoxGeometry(.5,.025,.09),FLL=new THREE.CircleGeometry(.2,7);FLL.rotateX(-Math.PI/2);FLL.scale(1,1,.62);
 const FLM=[mat('#5aa340'),mat('#79b04a'),mat('#a8b45a'),mat('#6e8f32')];
@@ -2042,7 +2042,7 @@ function loseScreen(){if(won)return;jingle([67,64,60,55,48],.24);won=true;paused
 /* ================= AJUDA ================= */
 const HELP='<h2>Como jogar</h2><ul><li><b>Polegar esquerdo:</b> dirigir. <b>Direito:</b> mirar e atirar.</li><li><b>Água:</b> rasa deixa lento; funda (azul-escura) ninguém atravessa. Tiro no chão abre buraco; tiro de novo na poça deixa funda. Buraco encostado no rio enche na hora: dá para cortar as passagens. Quem estiver em cima afunda!</li><li>Grama alta, areia, lama e poças deixam o tanque lento. Trilhas e livros são rápidos.</li><li>Livros finos o tanque sobe direto. Livros grossos só com <b>📐 rampa</b> (ou derrubando o livro). Água funda só pelas passagens secas, pela régua ou com uma <b>📏 ponte</b> sua.</li><li><b>Quase tudo quebra:</b> blocos, copinhos, cartas, vasos, pedras, a bola, o regador (vira lama), livros, rampas, a régua e as almofadas do forte (abre entradas novas). Os tiros abrem buracos que enchem de água, e o tanque amassa a grama alta.</li></ul>'+
  '<h2>Base, garagem e máquinas</h2><ul><li><b>Níveis da base (até o 4):</b> cada nível aumenta a área onde dá para construir, dá mais vida à caixa e libera construções. Nível 2: Máquina, Binóculo e Escudo. Nível 3: Garagem e Retroescavadeira. Nível 4: Caminhão e torres mais fortes.</li><li><b>Garagem:</b> chegue na porta e toque em <b>Garagem</b> para trocar de veículo. O que fica guardado está seguro; se a garagem cair, os veículos saem com pouca vida. Veículo parado lá fora: chegue perto e toque em <b>Entrar</b>.</li><li><b>Retroescavadeira:</b> não atira. Puxe o polegar direito para <b>cavar</b> (cabem 3 pás no balde) e toque em <b>Despejar</b> para fazer um morro ou tapar água. Para atacar, encoste a pá nos inimigos.</li><li><b>Caminhão:</b> acompanha a retroescavadeira e recebe a terra (12 pás). Com terra nele, <b>Despejar</b> manda o caminhão despejar onde você mirar.</li><li>Use morros para atrapalhar o caminho dos inimigos ou pôr uma torre lá em cima. Buraco perto do rio enche de água.</li></ul>'+
- '<h2>Economia</h2><ul><li><b>🧩 Pecinhas</b> constroem tudo. Estão soltas pelo quintal, saem de coisas derrubadas e dos <b>coletores</b>.</li><li><b>⭐ Baús</b> espalhados pelos lados: com um <b>🦾 coletor</b> (15🧩) o baú rende pecinhas sozinho e amplia a área onde vocês podem construir.</li><li><b>🔮 Bolinhas de gude</b> são raras: em cima de livros, dentro de copinhos, no meio da lagoa. Servem para <b>🔧 melhorar o tanque</b> e subir a base.</li><li>Dois baús são do computador: derrube o coletor dele e tome o baú.</li><li>São três times: vocês, o computador (forte de almofadas) e o <b>super tanque</b> (base grande no canto sudeste). Para vencer, derrube o forte (atire no cobertor do meio) e o super tanque. Na janela da base dá para fazer <b>aliança</b> com o computador contra o super tanque.</li></ul><h2>Novidades</h2><ul><li><b>🤖 Ajudantes:</b> escolha 0, 1 ou 2 tanques aliados antes da batalha. Eles seguem você, defendem a caixa e cada um tem as próprias melhorias.</li><li><b>🔧 Melhorias sem limite:</b> canhão, esteiras, blindagem e ímã sobem de nível para sempre. As 🔮 bolinhas reaparecem pelo quintal (piscam no minimapa).</li><li><b>🛠️ Oficina</b> conserta a caixa e os tanques por perto. <b>🛡️ Escudo</b> (base nv.2) corta pela metade o dano na caixa.</li><li><b>🐜 Formigas:</b> se levarem tiro, ficam bravas, sobem no tanque e roubam pecinhas. Passe pela água para elas se afogarem.</li><li><b>Câmera:</b> as setas verdes do minimapa giram a vista; o botão <b>Câmera</b> aproxima, afasta ou mostra a vista panorâmica. A bússola e o minimapa giram junto. Toque no minimapa para ver o quintal inteiro.</li><li><b>Tiro:</b> arraste o polegar direito para mirar (quanto mais puxa, mais longe) ou dê um toque rápido no lado direito para atirar para onde o canhão aponta.</li></ul><p class="small">Fique de olho: as formigas carregam pecinhas, o aspirador robô passa varrendo tudo e o gato às vezes deita na régua. A mangueira esguicha se levar tiro.</p><p class="small">No modo batalha, o forte manda ondas de tanques, guardas e construtores, e pode levantar até duas torres de reforço.</p>';
+ '<h2>Economia</h2><ul><li><b>🧩 Pecinhas</b> constroem tudo. Estão soltas pelo quintal, saem de coisas derrubadas e dos <b>coletores</b>.</li><li><b>⭐ Baús</b> espalhados pelos lados: com um <b>🦾 coletor</b> (15🧩) o baú rende pecinhas sozinho e amplia a área onde vocês podem construir.</li><li><b>🔮 Bolinhas de gude</b> são raras: em cima de livros, dentro de copinhos, no meio da lagoa. Servem para <b>🔧 melhorar o tanque</b> e subir a base.</li><li>Dois baús são do computador: derrube o coletor dele e tome o baú.</li><li>São três times: vocês, o computador (forte de almofadas) e o <b>super tanque</b> (base grande no canto sudeste). Para vencer, derrube o forte (atire no cobertor do meio) e o super tanque. Na janela da base dá para fazer <b>aliança</b> com o computador contra o super tanque.</li></ul><h2>Novidades</h2><ul><li><b>🪙 Baús enterrados:</b> procure um <b>X</b> bem fraquinho, cor de terra, no gramado. Dê dois tiros no X (ou cave com a retroescavadeira) para desenterrar o tesouro.</li><li><b>🤖 Ajudantes:</b> escolha 0, 1 ou 2 tanques aliados antes da batalha. Eles seguem você, defendem a caixa e cada um tem as próprias melhorias.</li><li><b>🔧 Melhorias sem limite:</b> canhão, esteiras, blindagem e ímã sobem de nível para sempre. As 🔮 bolinhas reaparecem pelo quintal (piscam no minimapa).</li><li><b>🛠️ Oficina</b> conserta a caixa e os tanques por perto. <b>🛡️ Escudo</b> (base nv.2) corta pela metade o dano na caixa.</li><li><b>🐜 Formigas:</b> se levarem tiro, ficam bravas, sobem no tanque e roubam pecinhas. Passe pela água para elas se afogarem.</li><li><b>Câmera:</b> as setas verdes do minimapa giram a vista; o botão <b>Câmera</b> aproxima, afasta ou mostra a vista panorâmica. A bússola e o minimapa giram junto. Toque no minimapa para ver o quintal inteiro.</li><li><b>Tiro:</b> arraste o polegar direito para mirar (quanto mais puxa, mais longe) ou dê um toque rápido no lado direito para atirar para onde o canhão aponta.</li></ul><p class="small">Fique de olho: as formigas carregam pecinhas, o aspirador robô passa varrendo tudo e o gato às vezes deita na régua. A mangueira esguicha se levar tiro.</p><p class="small">No modo batalha, o forte manda ondas de tanques, guardas e construtores, e pode levantar até duas torres de reforço.</p>';
 const STAR='<svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z" stroke="#2B1A0E" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const START='<div class="box"><div><div class="title"><span class="toy t1">TANQUES</span><span class="toy t2">DE BRINQUEDO</span><em>o quintal</em></div>'+
  '<div class="picks"><div class="pk"><span>Ajudantes</span><button class="hlp" data-h="0" aria-label="Nenhum ajudante">0</button><button class="hlp on" data-h="1" aria-label="1 ajudante">1</button><button class="hlp" data-h="2" aria-label="2 ajudantes">2</button></div>'+
@@ -2159,7 +2159,7 @@ function frame(now){if(cap30&&now-lastDraw<30){requestAnimationFrame(frame);retu
   base.flag.rotation.y=Math.sin(t*3)*.3;enemy.flag.rotation.y=Math.sin(t*3+1)*.3;
   PICK.forEach(p=>{if(p.got)return;p.g.position.set(p.x,p.base+Math.sin(t*3+p.x)*.12,p.z);p.g.rotation.y+=dt*1.8});
   for(const p of pool){if(p.life<=0)continue;p.life-=dt;if(p.life<=0){p.m.visible=false;continue}p.vy-=p.g*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;const u=p.life/p.max;p.m.material.opacity=p.grow?Math.min(1,u*1.6)*.75:u;p.m.scale.setScalar(p.grow?p.s*(1.5-u):p.s*(.5+u*.7))}
-  updFX(dt);if(!paused){updMarbles(dt);updLeaves(dt);updFloat(dt);updBoss(dt)}if(BUBBLE.visible){BUBBLE.flash=Math.max(0,BUBBLE.flash-dt*2);BUBBLE.material.opacity=.42+BUBBLE.flash*.45;BUBBLE.material.emissiveIntensity=.5+BUBBLE.flash;BUBBLE.material.map.offset.x=(t*.02)%1;BUBBLE.rotation.y=t*.05}
+  updFX(dt);if(!paused){updMarbles(dt);updLeaves(dt);updFloat(dt);updBoss(dt);updBuried(dt);updCritters(dt)}if(BUBBLE.visible){BUBBLE.flash=Math.max(0,BUBBLE.flash-dt*2);BUBBLE.material.opacity=.42+BUBBLE.flash*.45;BUBBLE.material.emissiveIntensity=.5+BUBBLE.flash;BUBBLE.material.map.offset.x=(t*.02)%1;BUBBLE.rotation.y=t*.05}
   for(let n=DEB.length-1;n>=0;n--){const d=DEB[n];d.age+=dt;if(d.age>5){const k=Math.max(0,1-(d.age-5)/1.6);d.m.scale.set(d.sx*k,d.sy*k,d.sz*k);d.m.position.y-=dt*.15;if(k<=0){scene.remove(d.m);DEB.splice(n,1);continue}}}
   for(const d of DEB){if(d.rest)continue;d.vy-=14*dt;d.m.position.x+=d.vx*dt;d.m.position.y+=d.vy*dt;d.m.position.z+=d.vz*dt;d.m.rotation.x+=d.rx*dt;d.m.rotation.z+=d.rz*dt;
     const gy=Math.max(ground(d.m.position.x,d.m.position.z).y,-.6)+d.h;if(d.m.position.y<gy){d.m.position.y=gy;d.vy*=-.3;d.vx*=.6;d.vz*=.6;d.rx*=.5;d.rz*=.5;if(Math.abs(d.vy)<1.2&&Math.hypot(d.vx,d.vz)<.6){d.rest=true;d.m.rotation.x=Math.round(d.m.rotation.x/1.5708)*1.5708;d.m.rotation.z=Math.round(d.m.rotation.z/1.5708)*1.5708}}}
@@ -2294,6 +2294,121 @@ function updBoss(dt){const o=BOSS.o;if(!o)return;const st=BOSS.st;
   updBossBar()}
 function updBossBar(){const el=$('#bossBar');if(!el)return;const o=BOSS.o,near=MODE==='battle'&&o&&!o.dead&&Math.hypot(tank.x-B3.x,tank.z-B3.z)<48;el.hidden=!near;if(near)el.querySelector('i').style.width=Math.max(0,o.hp/o.mhp*100)+'%'}
 
+/* ================= BAÚS ENTERRADOS ================= */
+// um X bem fraquinho, da cor da terra, marca o lugar; cavar ali (2 tiros no X ou uma pá da retroescavadeira) desenterra o baú
+var BURON=false;const BUR=[],BURA=[];
+function markX(x,z,a){const L=1.5,str=.46,col=new THREE.Color('#77552f'),c1=Math.cos(a),s1=Math.sin(a);
+  const i0=Math.floor((x-2)*RS),i1=Math.ceil((x+2)*RS),j0=Math.floor((z-2)*RS),j1=Math.ceil((z+2)*RS);
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const vx=i/RS-x,vz=j/RS-z,lx=vx*c1+vz*s1,lz=-vx*s1+vz*c1,along=Math.max(Math.abs(lx),Math.abs(lz));if(along>L)continue;
+    const d=Math.min(Math.abs(lx-lz),Math.abs(lx+lz))/1.414,t=(1-ss(.22,.62,d))*str*(1-ss(L-.35,L,along)*.6);if(t<=.01)continue;const k=(j*VW+i)*3;
+    tcol[k]=lerp(tcol[k],col.r,t);tcol[k+1]=lerp(tcol[k+1],col.g,t);tcol[k+2]=lerp(tcol[k+2],col.b,t)}}
+{let n=0,tries=0;while(n<9&&tries<900){tries++;const x=8+R()*(W-16),z=8+R()*(D-16),a=R()*1.5;
+  if(terrH(x,z)<.3||pathD(x,z)<3||Math.hypot(x-B1.x,z-B1.z)<20||Math.hypot(x-B2.x,z-B2.z)<18||Math.hypot(x-B3.x,z-B3.z)<26||Math.hypot(x-TREE.x,z-TREE.z)<36)continue;
+  const ct=cellType(x,z);if(ct!==T.GRASS)continue;if(OBS.some(o=>!o.dead&&obsHit(o,x,z,3))||SURF.some(s=>Math.hypot(s.cx-x,s.cz-z)<s.r+3)||BUR.some(b=>Math.hypot(b.x-x,b.z-z)<28)||PTS.some(p=>Math.hypot(p.x-x,p.z-z)<8))continue;
+  BUR.push({x,z,h0:terrH(x,z),found:false,rich:n%3===0});markX(x,z,a);n++}}
+BURON=true;
+function buriedCheck(x,z,r){for(const b of BUR){if(b.found||Math.hypot(b.x-x,b.z-z)>r+1.2)continue;if(b.h0-terrH(b.x,b.z)>.36)unearth(b)}}
+function unearth(b){b.found=true;const y=Math.max(terrH(b.x,b.z),-.25),g=new THREE.Group();g.position.set(b.x,y-1.4,b.z);g.rotation.y=Math.random()*6;g.scale.setScalar(.85);scene.add(g);
+  const wm=MATS.Tchestw||mat('#c98a4e'),gold=mat('#f2c230',{shininess:130,specular:0xffffff}),dirt=mat('#6a4a2c');
+  mesh(BX(2.4,1.1,1.6),wm,0,.55,0,g);for(const sx of[-.75,.75])mesh(BX(.22,1.14,1.64),gold,sx,.57,0,g);mesh(BX(.36,.42,.1),gold,0,.85,.82,g);
+  const lid=new THREE.Group();lid.position.set(0,1.1,-.8);g.add(lid);mesh(geo('blid',()=>{const q=new THREE.CylinderGeometry(.8,.8,2.4,16,1,false,0,Math.PI);q.rotateZ(Math.PI/2);q.scale(1,.55,1);return q}),wm,0,0,.8,lid);
+  for(const sx of[-.75,.75]){const bd=mesh(geo('blidb',()=>{const q=new THREE.CylinderGeometry(.83,.83,.24,16,1,false,0,Math.PI);q.rotateZ(Math.PI/2);q.scale(1,.55,1);return q}),gold,sx,0,.8,lid)}
+  for(let k=0;k<5;k++)mesh(SP(.4,10,8),dirt,rnd(-1,1),1.2+rnd(0,.3),rnd(-.6,.6),g).scale.y=.45;// terra por cima
+  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:SOFT,color:'#ffe066',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));glow.scale.setScalar(5);glow.position.y=1.4;g.add(glow);
+  BURA.push({b,g,lid,glow,t:0,y,dirt:g.children.slice(-6,-1),paid:false});
+  banner('BAÚ ENTERRADO!','Vocês acharam um tesouro escondido','good');jingle([72,79,84,88],.1);sfx('pling',b.x,b.z);vib(60);
+  for(let q=0;q<18;q++)part(b.x,y+.3,b.z,q%2?'#6a4426':'#8a6a3e',rnd(-2.5,2.5),rnd(3,6),rnd(-2.5,2.5),.7,9)}
+function updBuried(dt){for(let n=BURA.length-1;n>=0;n--){const a=BURA[n];a.t+=dt;const t=a.t;
+  a.g.position.y=a.y-1.4+Math.min(1,t/1.1)*1.45+(t<1.1?Math.sin(t*30)*.04:0);
+  if(t>1.1){a.lid.rotation.x=-Math.min(1.9,(t-1.1)*3.2);a.dirt.forEach(d=>d.visible=false);a.glow.material.opacity=Math.min(.9,(t-1.1)*2)*(t>4?Math.max(0,1-(t-4)/2):1)}
+  if(t>1.4&&!a.paid){a.paid=true;const b=a.b,np=b.rich?16:10;for(let k=0;k<np;k++)setTimeout(()=>pickup('pc',b.x+rnd(-2.2,2.2),b.z+rnd(-2.2,2.2)),k*50);
+    const nm=b.rich?3:1;for(let k=0;k<nm;k++)setTimeout(()=>pickup('marble',b.x+rnd(-1.6,1.6),b.z+rnd(-1.6,1.6)),300+k*120);
+    for(let q=0;q<24;q++)part(b.x,a.g.position.y+1.3,b.z,['#ffd23f','#fff3a0','#ffffff'][q%3],rnd(-2,2),rnd(3,7),rnd(-2,2),.35,6,1.2)}
+  if(t>6)BURA.splice(n,1)}}
+
+/* ================= BICHOS DO QUINTAL ================= */
+// proporção: 1 unidade ≈ 4 cm. Joaninha 1 cm, borboleta 5 cm, gafanhoto 4 cm, esquilo 20 cm, hamster na bola 15 cm, cachorro caramelo 50 cm de altura
+const CRIT=[];
+const ladyTex=()=>ctex('lady',64,64,(c,w,h)=>{c.fillStyle='#e8281e';c.fillRect(0,0,w,h);c.fillStyle='#120a0a';c.fillRect(w/2-1.5,0,3,h);for(const[x,y,r]of[[16,18,6],[46,20,6],[20,44,7],[44,46,7],[32,32,4]]){c.beginPath();c.arc(x,y,r,0,7);c.fill()}});
+const wingTex=(a,b)=>ctex('wing'+a,64,64,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle=a;c.beginPath();c.moveTo(2,32);c.bezierCurveTo(10,0,62,0,58,26);c.bezierCurveTo(56,36,30,34,2,32);c.fill();c.beginPath();c.moveTo(2,34);c.bezierCurveTo(22,40,52,46,40,62);c.bezierCurveTo(28,66,8,50,2,34);c.fill();
+  c.fillStyle=b;for(const[x,y,r]of[[44,16,5],[30,12,3],[30,50,4]]){c.beginPath();c.arc(x,y,r,0,7);c.fill()}c.strokeStyle='rgba(30,20,10,.7)';c.lineWidth=2.5;c.beginPath();c.moveTo(2,32);c.bezierCurveTo(10,0,62,0,58,26);c.stroke()});
+function flowerSpots(){const L=[];DECOR.forEach(d=>L.push([d.x,d.z]));return L.length?L:[[60,40],[110,80]]}
+// borboletas: voam em volta das flores, batendo as asas
+for(let n=0;n<12;n++){const cs=[['#ffb020','#ffffff'],['#7ac0ff','#1a2a6a'],['#ffe36b','#2a1a0a'],['#ff8ac0','#ffffff']][n%4],g=new THREE.Group(),wm=new THREE.MeshPhongMaterial({map:wingTex(cs[0],cs[1]),transparent:true,side:THREE.DoubleSide,shininess:20,alphaTest:.3});
+  mesh(CY(.05,.04,.6,6),'#2a1a10',0,0,0,g).rotation.z=Math.PI/2;const wl=new THREE.Group(),wr=new THREE.Group();g.add(wl,wr);for(const[w,s]of[[wl,1],[wr,-1]]){const p=new THREE.Mesh(geo('wingp',()=>{const q=new THREE.PlaneGeometry(.75,.75);q.translate(.36,0,0);q.rotateX(-Math.PI/2);return q}),wm);p.scale.z=s;p.rotation.y=Math.PI/2*s;w.add(p)}
+  for(const s of[-1,1])mesh(CY(.01,.01,.35,4),'#2a1a10',.38,.1,.06*s,g).rotation.z=-1.1;
+  const sp=flowerSpots(),h=sp[(Math.random()*sp.length)|0];scene.add(g);CRIT.push({k:'fly',g,wl,wr,hx:h[0],hz:h[1],x:h[0],z:h[1],y:3,t:Math.random()*9,tx:h[0],tz:h[1]})}
+// joaninhas: andam devagar pelo gramado
+for(let n=0;n<16;n++){const g=new THREE.Group(),x=10+Math.random()*(W-20),z=10+Math.random()*(D-20);if(terrH(x,z)<.2)continue;
+  const sh=mesh(geo('ladyb',()=>new THREE.SphereGeometry(.24,14,10,0,Math.PI*2,0,Math.PI/2)),tmat('lady',ladyTex(),{shininess:140,specular:0xffffff}),0,0,0,g);sh.scale.set(1.15,.8,1);mesh(SP(.11,10,8),'#120a0a',.25,.05,0,g);
+  g.position.set(x,terrH(x,z)+.03,z);scene.add(g);CRIT.push({k:'lady',g,x,z,h:Math.random()*6,t:Math.random()*5})}
+// gafanhotos: pulam para longe quando um tanque chega perto
+for(let n=0;n<10;n++){const g=new THREE.Group(),x=10+Math.random()*(W-20),z=10+Math.random()*(D-20);if(terrH(x,z)<.2)continue;const gm='#7cbf3a';
+  mesh(CY(.13,.1,1,8),gm,0,.22,0,g,{shininess:60}).rotation.z=Math.PI/2;mesh(SP(.15,10,8),gm,.55,.3,0,g);for(const s of[-1,1]){mesh(SP(.05,6,4),'#1a1a10',.62,.36,.1*s,g);const lg=mesh(CY(.04,.03,.8,5),'#5a9a2a',-.15,.42,.14*s,g);lg.rotation.z=1.1;lg.rotation.x=.2*s;
+    mesh(CY(.012,.012,.7,4),'#3a6a20',.85,.55,.06*s,g).rotation.z=-.7}mesh(BX(.8,.03,.22),'#9ad85a',-.05,.38,0,g);
+  g.position.set(x,terrH(x,z)+.05,z);scene.add(g);CRIT.push({k:'hop',g,x,z,h:Math.random()*6,vy:0,y:0,air:false,vx:0,vz:0,t:0})}
+// esquilos: correm em cima da cerca, descem, pegam uma bolota e voltam
+function squirrel(){const g=new THREE.Group(),fur='#b0622a',belly='#f0d8b0';const b=mesh(SP(1,16,12),fur,0,1.6,0,g,{shininess:20});b.scale.set(1.6,1.1,1);mesh(SP(.75,14,10),belly,.7,1.3,0,g).scale.set(1,1,.9);
+  const hd=mesh(SP(.75,16,12),fur,1.75,2.5,0,g);hd.scale.set(1.1,1,.95);mesh(SP(.32,10,8),belly,2.4,2.3,0,g);mesh(SP(.1,8,6),'#1a1010',2.7,2.4,0,g);
+  for(const s of[-1,1]){mesh(SP(.15,10,8),'#120a0a',2.15,2.75,.45*s,g,{shininess:150,specular:0xffffff});const e=mesh(geo('sqe',()=>new THREE.ConeGeometry(.22,.55,8)),fur,1.6,3.3,.35*s,g);e.rotation.x=.25*s;
+    mesh(CY(.13,.1,.9,6),fur,1.1,.45,.6*s,g);mesh(CY(.14,.11,.9,6),fur,-.9,.45,.65*s,g)}
+  const tail=new THREE.Group();tail.position.set(-1.4,1.8,0);g.add(tail);for(let k=0;k<6;k++){const a=k/5;const m=mesh(SP(.95-Math.abs(a-.55)*.5,12,10),k%2?fur:'#c8783a',-.2-Math.sin(a*2.6)*1.2,a*2.6,0,tail);m.scale.set(1,1.15,.85)}mesh(SP(.55,10,8),'#e8b070',-.1,2.95,0,tail)
+  scene.add(g);return{g,tail}}
+for(let n=0;n<2;n++){const s=squirrel();CRIT.push({k:'sq',g:s.g,tail:s.tail,mode:'fence',u:Math.random(),dir:n?1:-1,t:Math.random()*8,side:n?2:0,x:0,z:0,y:0})}
+// hamster dentro da bola de plástico, rolando pelo quintal
+{const g=new THREE.Group(),ball=new THREE.Mesh(geo('hball',()=>new THREE.SphereGeometry(3.6,28,20)),new THREE.MeshPhongMaterial({color:'#bfe6ff',transparent:true,opacity:.32,shininess:160,specular:0xffffff,depthWrite:false}));ball.position.y=3.6;g.add(ball);
+  const rim=mesh(geo('hrim',()=>new THREE.TorusGeometry(3.6,.12,8,40)),'#7fc4ff',0,3.6,0,g,{shininess:120});const ham=new THREE.Group();ham.position.y=1.5;g.add(ham);
+  const hb=mesh(SP(1.3,16,12),'#e8a860',0,.9,0,ham,{shininess:15});hb.scale.set(1.25,.9,1);mesh(SP(.9,14,10),'#fff2dc',.5,.7,0,ham).scale.set(1,.8,.9);
+  for(const s of[-1,1]){mesh(SP(.38,10,8),'#e8a860',.6,1.85,.7*s,ham);mesh(SP(.24,10,8),'#ffb0b8',.62,1.88,.74*s,ham);mesh(SP(.14,8,6),'#120a0a',1.35,1.3,.42*s,ham,{shininess:150,specular:0xffffff});mesh(SP(.2,8,6),'#ffd0d8',1.3,.95,.55*s,ham)}
+  mesh(SP(.13,8,6),'#ff8a9a',1.62,1.05,0,ham);const x=90,z=128;g.position.set(x,terrH(x,z),z);scene.add(g);
+  const o=addObs({x,z,r:3.4,top:terrH(x,z)+7,name:'Bola do hamster',mobile:true,hamster:true});CRIT.push({k:'ham',g,ball,rim,ham,o,x,z,tx:x,tz:z,h:0,t:0})}
+// cachorro caramelo: de vez em quando sai pela porta da casa, cheira os brinquedos, deita no sol e volta para dentro
+const DOG={st:'in',t:70+Math.random()*60,g:null,legs:[],tail:null,head:null,o:null,x:60,z:6,h:-Math.PI/2,path:[],sit:0};
+{const g=new THREE.Group(),fur='#c98a42',light='#ead0a0',dark='#7a4a20',S=1;const body=mesh(geo('dogb',()=>new THREE.SphereGeometry(1,20,14)),fur,0,10,0,g,{shininess:18});body.scale.set(9,4.2,4);
+  mesh(SP(1,16,12),light,1.5,8.8,0,g).scale.set(6.5,2.6,3);// barriga e peito clarinhos
+  const neck=mesh(SP(1,14,10),fur,8,12.5,0,g);neck.scale.set(3,4.2,3);
+  const head=new THREE.Group();head.position.set(10.5,16,0);g.add(head);mesh(SP(1,18,14),fur,0,0,0,head).scale.set(3.4,3,3);const sn=mesh(SP(1,14,10),light,3.2,-.9,0,head);sn.scale.set(2.4,1.5,1.7);
+  mesh(SP(.75,12,10),'#2a1a10',5.4,-.5,0,head,{shininess:120,specular:0xffffff});mesh(BX(1.8,.25,1.6),'#a04040',3.4,-2.1,0,head);// nariz e boca
+  for(const s of[-1,1]){mesh(SP(.55,12,10),'#1a1008',1.9,.9,1.45*s,head,{shininess:150,specular:0xffffff});mesh(SP(.18,8,6),'#ffffff',2.3,1.1,1.6*s,head);
+    const ear=mesh(SP(1,12,10),dark,-.6,1.6,2.4*s,head);ear.scale.set(1.6,2.6,.6);ear.rotation.x=-.5*s}
+  const collar=mesh(geo('dcol',()=>new THREE.TorusGeometry(2.9,.45,8,24)),'#e83a3a',8.6,13.6,0,g,{shininess:60});collar.rotation.y=Math.PI/2;collar.rotation.z=.5;mesh(CY(.9,.9,.2,16),'#f2c230',10,12,0,g,{shininess:140,specular:0xffffff}).rotation.x=Math.PI/2;
+  const legs=[];for(const[lx,lz]of[[5.5,2.4],[5.5,-2.4],[-5.8,2.4],[-5.8,-2.4]]){const L=new THREE.Group();L.position.set(lx,9,lz);g.add(L);const u=mesh(CY(1.1,.9,6,10),fur,0,-3,0,L);mesh(CY(.85,.85,3,10),fur,0,-6.5,0,L);mesh(SP(1.1,10,8),light,.5,-8.4,0,L).scale.set(1.4,.6,1);legs.push(L)}
+  const tail=new THREE.Group();tail.position.set(-8.4,11.5,0);g.add(tail);for(let k=0;k<9;k++){const m=mesh(SP(1-k*.06,10,8),k>7?light:fur,-k*.55,k*.75,0,tail);m.scale.y=1.2}
+  g.visible=false;scene.add(g);DOG.g=g;DOG.legs=legs;DOG.tail=tail;DOG.head=head;PROT.add(head);PROT.add(tail);legs.forEach(l=>PROT.add(l))}
+function dogFree(x,z){if(x<10||z<10||x>W-10||z>D-10)return false;if(terrH(x,z)<.2)return false;return!OBS.some(o=>!o.dead&&!o.mobile&&obsHit(o,x,z,4))}
+function dogPlan(){const P=[];for(let k=0;k<4;k++){for(let t=0;t<30;t++){const x=20+Math.random()*(W-40),z=12+Math.random()*60;if(dogFree(x,z)){P.push([x,z]);break}}}P.push([60,8]);return P}
+function updCritters(dt){const tnow=performance.now()/1000;
+  for(const c of CRIT){if(Math.abs(c.x-camT.x)>70||Math.abs(c.z-camT.z)>60){if(c.k!=='ham'&&c.k!=='sq')continue}
+    if(c.k==='fly'){c.t+=dt;if(Math.hypot(c.tx-c.x,c.tz-c.z)<.8||Math.random()<dt*.15){c.tx=c.hx+rnd(-9,9);c.tz=c.hz+rnd(-9,9)}const dx=c.tx-c.x,dz=c.tz-c.z,l=Math.hypot(dx,dz)||1;c.x+=dx/l*2.2*dt;c.z+=dz/l*2.2*dt;
+      c.y=terrH(c.x,c.z)+2.4+Math.sin(c.t*2.1)*1.1;c.g.position.set(c.x,c.y,c.z);c.g.rotation.y=Math.atan2(-dz,dx);const f=Math.sin(c.t*22)*.9;c.wl.rotation.x=f;c.wr.rotation.x=-f}
+    else if(c.k==='lady'){c.t+=dt;if(c.t>3){c.t=0;c.h+=rnd(-1.2,1.2)}const nx=c.x+Math.cos(c.h)*.25*dt,nz=c.z-Math.sin(c.h)*.25*dt;if(terrH(nx,nz)>.15){c.x=nx;c.z=nz}else c.h+=Math.PI;c.g.position.set(c.x,terrH(c.x,c.z)+.03,c.z);c.g.rotation.y=c.h}
+    else if(c.k==='hop'){const d=Math.hypot(tank.x-c.x,tank.z-c.z);if(!c.air&&(d<5||Math.random()<dt*.05)){c.air=true;c.vy=7;const a=d<5?Math.atan2(c.z-tank.z,c.x-tank.x)+rnd(-.6,.6):Math.random()*6.28;c.vx=Math.cos(a)*4;c.vz=Math.sin(a)*4;c.h=-a}
+      if(c.air){c.x+=c.vx*dt;c.z+=c.vz*dt;c.y+=c.vy*dt;c.vy-=22*dt;if(c.y<=0){c.y=0;c.air=false}}c.x=clamp(c.x,4,W-4);c.z=clamp(c.z,4,D-4);c.g.position.set(c.x,terrH(c.x,c.z)+c.y+.05,c.z);c.g.rotation.y=c.h}
+    else if(c.k==='sq'){c.t+=dt;// corre pela cerca (oeste, sul e leste), às vezes para e balança o rabo
+      const F=[[-5,D+4.5,-5,1],[-5,D+4.5,W+5,D+4.5],[W+5,26,W+5,D+4.5]][c.side],stop=Math.sin(c.t*.7)>.6;if(!stop){c.u+=c.dir*dt*.035*(c.side===1?.7:1);if(c.u>1||c.u<0){c.dir*=-1;c.u=clamp(c.u,0,1);c.side=(c.side+1)%3}}
+      c.x=lerp(F[0],F[2],c.u);c.z=lerp(F[1],F[3],c.u);c.y=terrH(clamp(c.x,0,W),clamp(c.z,0,D))+28.8;c.g.position.set(c.x,c.y+(stop?0:Math.abs(Math.sin(c.t*14))*.5),c.z);c.g.rotation.y=Math.atan2(-(F[3]-F[1])*c.dir,(F[2]-F[0])*c.dir);c.g.scale.setScalar(.55);
+      c.tail.rotation.z=stop?Math.sin(c.t*9)*.25:.15}
+    else if(c.k==='ham'){c.t+=dt;const o=c.o;if(Math.hypot(c.tx-c.x,c.tz-c.z)<2||c.t>14){c.t=0;for(let k=0;k<20;k++){const x=clamp(c.x+rnd(-25,25),8,W-8),z=clamp(c.z+rnd(-25,25),8,D-8);if(terrH(x,z)>.25&&!OBS.some(q=>q!==o&&!q.dead&&obsHit(q,x,z,4))){c.tx=x;c.tz=z;break}}}
+      const dx=c.tx-c.x,dz=c.tz-c.z,l=Math.hypot(dx,dz)||1,sp=2.6,nx=c.x+dx/l*sp*dt,nz=c.z+dz/l*sp*dt;let blocked=terrH(nx,nz)<.15;
+      if(!blocked)for(const q of OBS){if(q===o||q.dead||Math.abs(q.x-nx)>q.ext+5||Math.abs(q.z-nz)>q.ext+5)continue;if(q.tank||q.ball||q.hamster)continue;if(obsHit(q,nx,nz,3.4)){blocked=true;break}}
+      if(blocked){c.t=99}else{c.x=nx;c.z=nz;c.h=Math.atan2(-dz,dx);c.roll=(c.roll||0)+sp*dt/3.6}
+      if(Math.hypot(tank.x-c.x,tank.z-c.z)<4.6){const a=Math.atan2(c.z-tank.z,c.x-tank.x);c.x+=Math.cos(a)*.15;c.z+=Math.sin(a)*.15}
+      o.x=c.x;o.z=c.z;const y=terrH(c.x,c.z);c.g.position.set(c.x,y,c.z);c.ball.rotation.set(0,0,0);c.ball.rotateOnAxis(new THREE.Vector3(Math.sin(c.h),0,Math.cos(c.h)),-(c.roll||0));c.rim.rotation.set(0,-c.h,0);c.rim.rotateX(Math.PI/2);c.rim.rotateY(c.roll||0);
+      c.ham.rotation.y=c.h;c.ham.position.y=1.5+Math.abs(Math.sin(c.t*10))*.25;o.top=y+7}}
+  // cachorro
+  const d=DOG;d.t-=dt;
+  if(d.st==='in'){if(d.t<=0&&!won){d.st='walk';d.path=dogPlan();d.x=60;d.z=4;d.h=-Math.PI/2;d.g.visible=true;d.o=addObs({x:d.x,z:d.z,r:4.2,top:terrH(d.x,d.z)+18,name:'Cachorro',mobile:true,dog:true});toast('🐕 O cachorro caramelo saiu para o quintal! Cuidado para não levar um esbarrão');d.t=60}}
+  else{const o=d.o,tgt=d.path[0];let moving=false;
+    if(d.st==='walk'&&tgt){const dx=tgt[0]-d.x,dz=tgt[1]-d.z,l=Math.hypot(dx,dz);if(l<1.5){d.path.shift();if(!d.path.length){d.st='in';d.g.visible=false;o.dead=true;d.t=150+Math.random()*120}else if(Math.random()<.5){d.st='sniff';d.sit=4+Math.random()*3}else if(d.path.length===2&&Math.random()<.6){d.st='lie';d.sit=14}}
+      else{const want=Math.atan2(-dz,dx);let dh=want-d.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));d.h+=clamp(dh,-2*dt,2*dt);if(Math.abs(dh)<.6){const sp=d.run?12:6;d.x+=Math.cos(d.h)*sp*dt;d.z-=Math.sin(d.h)*sp*dt;moving=true}}}
+    else if(d.st==='sniff'||d.st==='lie'){d.sit-=dt;if(d.sit<=0)d.st='walk'}
+    // empurra tanques que estão no caminho
+    if(PL.dead<=0){const dx=tank.x-d.x,dz=tank.z-d.z,l=Math.hypot(dx,dz);if(l<5.4&&l>.01){tank.x+=dx/l*(5.4-l)*.6;tank.z+=dz/l*(5.4-l)*.6;if(moving&&Math.random()<dt*2)sfx('clank',tank.x,tank.z)}}
+    o.x=d.x;o.z=d.z;const y=terrH(d.x,d.z),lie=d.st==='lie';d.g.position.set(d.x,y-(lie?6:0),d.z);d.g.rotation.y=d.h;d.g.scale.setScalar(.95);
+    const ph=tnow*(d.run?14:8);d.legs.forEach((L,k)=>{L.rotation.z=moving?Math.sin(ph+(k===0||k===3?0:Math.PI))*.5:lie?(k<2?-1.4:1.4):0});
+    d.tail.rotation.z=.4+Math.sin(tnow*(d.st==='sniff'?18:9))*.45;d.head.rotation.z=d.st==='sniff'?-.55+Math.sin(tnow*12)*.08:lie?-.25:Math.sin(tnow*2)*.05;
+    if(o.hitT>0)o.hitT-=dt}}
+
 /* ================= MUNDOS SALVOS ================= */
 // O mapa é gerado sempre igual (semente fixa); um mundo salvo guarda só o que mudou: terreno, objetos quebrados, construções, base, melhorias e veículos.
 const OBS0=OBS.length,SURF0=SURF.length,DEAD0=new Set(),HP0=OBS.map(o=>o.hp);OBS.forEach((o,i)=>{if(o.dead)DEAD0.add(i)});
@@ -2308,7 +2423,7 @@ function encDiff(cur,base){const out=[];const vu=v=>{while(v>127){out.push(v&127
   return b64(Uint8Array.from(out))}
 function decDiff(str,base){const b=ub64(str),out=base.slice();let p=0,i=0;const ru=()=>{let v=0,m=1,c;do{c=b[p++];v+=(c&127)*m;m*=128}while(c&128);return v};
   while(p<b.length&&i<out.length){i+=ru();if(p>=b.length)break;const L=ru();for(let k=0;k<L;k++,i++){const z=ru();out[i]=base[i]+(z&1?-(z+1)/2:z/2)}}return out}
-function worldData(){const r={v:1,mapv:MAPV,tm:{pact:PACT,fd:BOSS.fortDead,bd:BOSS.bossDead,fh:BOSS.core&&!BOSS.core.dead?+BOSS.core.hp.toFixed(1):0,bh:BOSS.o&&!BOSS.o.dead?+BOSS.o.hp.toFixed(1):0},mode:MODE,diff:Object.keys(DIFF).find(k=>DIFF[k]===DF)||'normal',allyN,pcs,mbs,lvl:base.lvl,up:{...UP},aup:ALLY.map(a=>({...a.up})),
+function worldData(){const r={v:1,mapv:MAPV,bur:BUR.map(b=>b.found?1:0).join(''),tm:{pact:PACT,fd:BOSS.fortDead,bd:BOSS.bossDead,fh:BOSS.core&&!BOSS.core.dead?+BOSS.core.hp.toFixed(1):0,bh:BOSS.o&&!BOSS.o.dead?+BOSS.o.hp.toFixed(1):0},mode:MODE,diff:Object.keys(DIFF).find(k=>DIFF[k]===DF)||'normal',allyN,pcs,mbs,lvl:base.lvl,up:{...UP},aup:ALLY.map(a=>({...a.up})),
   veh:Object.keys(VEH).filter(k=>k!=='tank'&&VEH[k].st!=='none'),tank:[+tank.x.toFixed(2),+tank.z.toFixed(2)],plHp:PL.hp,baseHp:BASEO?BASEO.hp:0,
   gh:encDiff(q16(),GH0),tyg:encDiff(TYG,TYG0),tc:encDiff(q8c(),TC0),dead:[],hp:[],sdead:[],built:[],et:[],ai:{n:AI.waveN,k:AI.kills,m:AI.money},el:startT?Math.round((performance.now()-startT)/1000):0};
   for(let i=0;i<OBS0;i++){const o=OBS[i];if(o.isBase)continue;if(o.dead&&!DEAD0.has(i))r.dead.push(i);else if(!o.dead&&o.hp!=null&&o.hp!==HP0[i]&&!o.mobile)r.hp.push([i,+o.hp.toFixed(2)])}
@@ -2341,6 +2456,7 @@ function applyWorld(r){const S={toast,banner,sfx,vib};toast=banner=sfx=vib=()=>{
     if(MODE==='battle'){AI.waveN=r.ai.n;AI.kills=r.ai.k;AI.money=r.ai.m;AI.waveT=Math.max(AI.waveT,45);(r.et||[]).forEach(([x,z])=>buildEnemyTower(x,z))}
     if(r.tm){PACT=!!r.tm.pact;if(r.tm.bd||(BOSS.o&&BOSS.o.dead)){if(BOSS.o&&!BOSS.o.dead){BOSS.o.dead=true;scene.remove(BOSS.o.g)}bossDown(true)}else if(r.tm.bh&&BOSS.o)BOSS.o.hp=r.tm.bh;
       if(BOSS.core){if(r.tm.fd){BOSS.core.dead=true;fortDown(true)}else if(r.tm.fh)BOSS.core.hp=r.tm.fh}}
+    if(r.bur)BUR.forEach((b,i)=>{if(r.bur[i]==='1')b.found=true});
     startT=performance.now()-(r.el||0)*1000}
   finally{LOADW=false;toast=S.toast;banner=S.banner;sfx=S.sfx;vib=S.vib}
   updRes();updBase();if(MODE==='battle')updHP();if(ALLY.length)updAllyC()}
@@ -2360,7 +2476,7 @@ function worldsHTML(){const L=worldList();if(!L.length)return'<p class="small">A
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1A0E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>').join('')+'</div>'}
 function saveHTML(){const nm=WORLD&&WORLD.id!=='auto'?WORLD.name:'Meu mundo '+(worldList().filter(w=>w.id!=='auto').length+1);
   return'<p class="small">Dê um nome para o seu mundo. Depois é só abrir em <b>Meus mundos</b>, na tela de início.</p><div class="wsave"><input id="wname" maxlength="24" value="'+esc(nm)+'" aria-label="Nome do mundo"><button class="pill go" id="wsaveB">Salvar</button></div>'}
-window.__dbg={navBuild,field,NAV,AI,B1,PL,BOSS,makePact,hostile,get PACT(){return PACT},W,D,B3,TREE,wetD,GHO,tcol,VW,RS,openBase,toyTub,validate,damage,w2s(x,z){const V2=new THREE.Vector3(x,ground(x,z).y,z).project(camera);return[(V2.x+1)/2*SW,(1-V2.y)/2*SH]},VEH,DIG,get TRUCK(){return TRUCK},get GAR(){return GAR},drive,buildVeh,digAction,dumpAction,moundAt,openGar,closeGar,garageLost,vehScan,get vehNear(){return vehNear},tryPlace,setPiece(p){piece=p},levelUp,base,addPcs(n,m){pcs+=n;mbs+=m;updRes()},AC:()=>AC,MASTER:()=>MASTER,SFXD,sfx,MUS,IB,setCam(lv,yaw){camLv=lv;zoomT=CAML[lv][0];camYaw=camYawT=yaw},crossOpen,isDeep,bridgeSpot,enemyBridge,sendWave,destroySurf,GH,get TYG(){return TYG},CROSS,obsHit,obsPush,canBe,get PLs(){return PL},hullPush,B1,B2,set camLv(v){camLv=v;zoomT=CAML[v][0]},damage,obsHit,ALLY,BUBBLE,get camYaw(){return camYaw},set camYawT(v){camYawT=v},set zoomT(v){zoomT=v},UP,spawnAlly,buildEnemyTower,MSPOTS,PICK,ANT,SOLD,shoot,crater,mergeInfo,get QUAL(){return QUAL},renderer,scene,NAV,field,fieldDir,fval,enemyTarget,ground,terrH,AI,PL,get MODE(){return MODE},VAC,CAT,applyTOD,cellType,tank,keys,get pcs(){return pcs},set pcs(v){pcs=v;updRes()},get mbs(){return mbs},set mbs(v){mbs=v;updRes()},toggleBuild,tryPlace,pick,camera,PTS,OBS,SURF,ground,selPiece:p=>{piece=p;refreshPal()},levelUp,get won(){return won},get building(){return building}};
+window.__dbg={DOG,CRIT,BUR,crater,navBuild,field,NAV,AI,B1,PL,BOSS,makePact,hostile,get PACT(){return PACT},W,D,B3,TREE,wetD,GHO,tcol,VW,RS,openBase,toyTub,validate,damage,w2s(x,z){const V2=new THREE.Vector3(x,ground(x,z).y,z).project(camera);return[(V2.x+1)/2*SW,(1-V2.y)/2*SH]},VEH,DIG,get TRUCK(){return TRUCK},get GAR(){return GAR},drive,buildVeh,digAction,dumpAction,moundAt,openGar,closeGar,garageLost,vehScan,get vehNear(){return vehNear},tryPlace,setPiece(p){piece=p},levelUp,base,addPcs(n,m){pcs+=n;mbs+=m;updRes()},AC:()=>AC,MASTER:()=>MASTER,SFXD,sfx,MUS,IB,setCam(lv,yaw){camLv=lv;zoomT=CAML[lv][0];camYaw=camYawT=yaw},crossOpen,isDeep,bridgeSpot,enemyBridge,sendWave,destroySurf,GH,get TYG(){return TYG},CROSS,obsHit,obsPush,canBe,get PLs(){return PL},hullPush,B1,B2,set camLv(v){camLv=v;zoomT=CAML[v][0]},damage,obsHit,ALLY,BUBBLE,get camYaw(){return camYaw},set camYawT(v){camYawT=v},set zoomT(v){zoomT=v},UP,spawnAlly,buildEnemyTower,MSPOTS,PICK,ANT,SOLD,shoot,crater,mergeInfo,get QUAL(){return QUAL},renderer,scene,NAV,field,fieldDir,fval,enemyTarget,ground,terrH,AI,PL,get MODE(){return MODE},VAC,CAT,applyTOD,cellType,tank,keys,get pcs(){return pcs},set pcs(v){pcs=v;updRes()},get mbs(){return mbs},set mbs(v){mbs=v;updRes()},toggleBuild,tryPlace,pick,camera,PTS,OBS,SURF,ground,selPiece:p=>{piece=p;refreshPal()},levelUp,get won(){return won},get building(){return building}};
 {let id=null;try{id=sessionStorage.getItem('tq_load');sessionStorage.removeItem('tq_load')}catch(e){}
  if(id){let r=null;try{r=JSON.parse(localStorage.getItem('tq_w_'+id))}catch(e){}
   if(r&&r.mapv!==MAPV){r=null;setTimeout(()=>toast('Esse mundo foi feito no quintal antigo (menor) e não abre mais no quintal novo'),800)}
@@ -2369,7 +2485,7 @@ window.__dbg={navBuild,field,NAV,AI,B1,PL,BOSS,makePact,hostile,get PACT(){retur
 </script>
 <div id="upd" hidden style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:99;background:#4DB52E;color:#fff;border:3px solid #2B1A0E;border-radius:16px;box-shadow:0 4px 0 #2B1A0E;padding:8px 16px;font:800 15px 'Baloo 2',system-ui,sans-serif;cursor:pointer">Versão nova do jogo! Toque para atualizar</div>
 <script>
-(()=>{const BUILD='20261216-001429';
+(()=>{const BUILD='20261216-002646';
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  const b=document.getElementById('upd');b.onclick=()=>location.reload();
  async function check(){try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD)b.hidden=false}catch(e){}}
