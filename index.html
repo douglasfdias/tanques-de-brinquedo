@@ -247,6 +247,8 @@ button{font-family:var(--body);cursor:pointer;color:inherit}
 .mode.bt{background:linear-gradient(#FF7A6E,#E63B2E);color:#FFE7C2}.mode.ex{background:linear-gradient(#FFE58A,#FFC72C);color:#5a3a10}
 .mode:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
 .small2{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#bossBar{position:fixed;top:calc(86px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;padding:4px 10px 5px;background:#2a1f45;border:3px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink);pointer-events:none}
+#bossBar[hidden]{display:none}#bossBar b{color:#f2c230;font-size:15px;letter-spacing:.5px}#bossBar span{display:block;width:150px;height:12px;background:#120c22;border:2px solid #f2c230;border-radius:7px;overflow:hidden}#bossBar i{display:block;height:100%;width:100%;background:linear-gradient(#c08aff,#7a3ae0);transition:width .25s}
 .pill.wbtn{background:#FFD23F}.pill.go{background:#4DB52E;color:#fff}
 .pmenu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 8px}.pmenu .pill{height:48px;font-size:16px}
 .wlist{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto;padding:2px 2px 6px}
@@ -296,6 +298,7 @@ body.atstart .hud,body.atstart .joy{display:none}
   </div>
 </div>
 
+<div id="bossBar" hidden><b class="toy">SUPER TANQUE</b><span><i></i></span></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -1251,8 +1254,8 @@ function updAllies(dt){if(!ALLY.length)return;let hk=0;for(const k in NAV.fields
   ALLY.forEach((o,i)=>{if(o.sinking)return;
   if(o.dead){o.resp-=dt;if(o.resp<=0){o.dead=false;o.max=6+o.up.armor;o.hp=o.max;o.mhp=o.max;o.x=B1.x+5;o.z=B1.z+(i?5:-5);o.y=ground(o.x,o.z).y;o.g.visible=true;o.vx=o.vz=0;toast('🔧 '+o.name+' voltou para a luta!');updAllyC()}return}
   let T=null,bd=1e9;
-  for(const e of AI.list){if(e.dead)continue;const d=Math.hypot(e.x-o.x,e.z-o.z),dp=Math.hypot(e.x-tank.x,e.z-tank.z),db=Math.hypot(e.x-B1.x,e.z-B1.z);if(d<22||dp<16||db<30){const sc=d-(db<30?8:0)-(dp<10?4:0);if(sc<bd){bd=sc;T=e}}}
-  if(!T)for(const e of OBS){if(e.dead||e.team!=='e'||!e.hp||e.mobile||!e.tg)continue;const d=Math.hypot(e.x-o.x,e.z-o.z);if(d<12&&d+4<bd){bd=d+4;T=e}}
+  for(const e of AI.list){if(e.dead||PACT)continue;const d=Math.hypot(e.x-o.x,e.z-o.z),dp=Math.hypot(e.x-tank.x,e.z-tank.z),db=Math.hypot(e.x-B1.x,e.z-B1.z);if(d<22||dp<16||db<30){const sc=d-(db<30?8:0)-(dp<10?4:0);if(sc<bd){bd=sc;T=e}}}
+  if(!T)for(const e of OBS){if(e.dead||(e.team!=='e'&&e.team!=='b')||!hostile('p',e.team)||!e.hp||(e.mobile&&!e.boss)||!e.tg&&!e.boss)continue;const d=Math.hypot(e.x-o.x,e.z-o.z);if(d<12&&d+4<bd){bd=d+4;T=e}}
   let gx,gz,stop;
   if(T){gx=T.x;gz=T.z;stop=Math.hypot(T.x-o.x,T.z-o.z)<8.5}
   else{const away=PL.dead>0,fx=away?B1.x+3:tank.x,fz=away?B1.z:tank.z,h=away?0:tank.head,side=i?1:-1;gx=fx-Math.cos(h)*3.6+Math.sin(h)*side*2.8;gz=fz+Math.sin(h)*3.6+Math.cos(h)*side*2.8;stop=Math.hypot(gx-o.x,gz-o.z)<1.8}
@@ -1418,7 +1421,7 @@ function drawMM(){const M=mm.width,VR=mmFull?100:44,sc=M/2/VR;mc.setTransform(1,
   PICK.forEach(p=>{if(p.got||p.kind!=='marble')return;if(p.newT>0){p.newT-=.15;mc.strokeStyle='#7fe8ff';mc.beginPath();mc.arc(p.x,p.z,(5+(performance.now()/90%10))/sc*2,0,7);mc.stroke()}if(p.newT>0||EXP[(p.z|0)*W+(p.x|0)])dot(p.x,p.z,3.5,'#7fe8ff','#2B1A0E')});
   ALLY.forEach(a=>{if(!a.dead)dot(a.x,a.z,4.5,a.idx?'#b48bff':'#3fe0b0','#2B1A0E')});
   PTS.forEach(p=>dot(p.x,p.z,5,p.owner==='p'?'#1E6FD9':p.owner==='e'?'#ff3a3a':'#ffd23f','#2B1A0E'));
-  OBS.forEach(o=>{if(!o.dead&&o.team==='e'&&o.hp&&!o.mobile&&EXP[(o.z|0)*W+(o.x|0)]){const r=3/sc*2;mc.fillStyle='#ff3a3a';mc.fillRect(o.x-r,o.z-r,2*r,2*r)}});
+  OBS.forEach(o=>{if(!o.dead&&(o.team==='e'||o.team==='b')&&o.hp&&(!o.mobile||o.boss)&&EXP[(o.z|0)*W+(o.x|0)]){const r=(o.boss?6:3)/sc*2;mc.fillStyle=o.team==='b'?'#a05cff':'#ff3a3a';mc.fillRect(o.x-r,o.z-r,2*r,2*r)}});
   if(MODE==='battle'){AI.list.forEach(o=>{if(o.dead)return;dot(o.x,o.z,4.5,o.role==='builder'||o.role==='bridge'?'#ff9a3d':'#ff2a2a','#fff')});if(AI.arrowT>0&&Math.floor(performance.now()/250)%2){const a=AI.arrow;mc.strokeStyle='#ff2a2a';mc.lineWidth=3.5/sc*2;mc.beginPath();mc.arc(a.x,a.z,14/sc*2,0,7);mc.stroke()}}
   {const u=2/sc;mc.fillStyle='#E8C792';mc.strokeStyle='#2B1A0E';mc.lineWidth=1.6*u;mc.fillRect(B1.x-5*u,B1.z-4*u,10*u,8*u);mc.strokeRect(B1.x-5*u,B1.z-4*u,10*u,8*u);dot(B2.x,B2.z,7,'#ff3a3a','#fff');
   mc.save();mc.translate(tank.x,tank.z);mc.rotate(-tank.head);mc.scale(u*1.15,u*1.15);mc.fillStyle='#FFD23F';mc.strokeStyle='#2B1A0E';mc.lineWidth=2;mc.beginPath();mc.moveTo(9,0);mc.lineTo(-6,-6);mc.lineTo(-3,0);mc.lineTo(-6,6);mc.closePath();mc.fill();mc.stroke();mc.restore()}mc.setTransform(1,0,0,1,0,0)}
@@ -1621,7 +1624,7 @@ function destroySurf(s){if(s.dead)return;s.dead=true;NAV.dirty=true;scene.remove
   toast(s.kind===T.BOOK?'📕 Livro destruído!':s.kind===T.RAMP?'📐 Rampa destruída!':'📏 A régua quebrou!');(s.kids||[]).forEach(destroySurf)}
 
 /* ================= DANO ================= */
-function damage(o,d){if(o.dead||!o.hp||o.sinking)return;if(o.onHit){o.onHit(o);return}if(!o.mhp)o.mhp=o.hp;if(o.isBase){if(BUBBLE.visible){d*=.5;BUBBLE.flash=1}o.hp-=d;updBase();if(o.hp<=0){o.dead=true;loseScreen()}return}o.hp-=d;if(o.team==='e'||o.ally)ft('-'+String(Math.round(d*10)/10).replace('.',','),o.x+rnd(-.4,.4),o.z,o.team==='e'?'#ffd23f':'#ff8a7a');sfx('hit',o.x,o.z);if(o.g){o.g.position.y+=.15;setTimeout(()=>{if(o.g)o.g.position.y-=.15},80)}
+function damage(o,d){if(o.dead||!o.hp||o.sinking)return;if(o.onHit){o.onHit(o);return}if(!o.mhp)o.mhp=o.hp;if(o.isBase){if(BUBBLE.visible){d*=.5;BUBBLE.flash=1}o.hp-=d;updBase();if(o.hp<=0){o.dead=true;loseScreen()}return}o.hp-=d;if(o.team==='e'||o.team==='b'||o.ally)ft('-'+String(Math.round(d*10)/10).replace('.',','),o.x+rnd(-.4,.4),o.z,o.team!=='p'&&!o.ally?'#ffd23f':'#ff8a7a');sfx('hit',o.x,o.z);if(o.g){o.g.position.y+=.15;setTimeout(()=>{if(o.g)o.g.position.y-=.15},80)}
   if(o.hp<=0)destroy(o)}
 function destroy(o){o.dead=true;if(!o.mobile&&o.team!=='n')NAV.dirty=true;const y=o.top-1;if(o.sunk){NAV.dirty=true;if(o.g&&!o.keep){scene.remove(o.g);disposeObj(o.g);o.gone=true}if(o.onDestroy)o.onDestroy(o);bubbles(o.x,o.z,10);if(o.isCol&&o.pt){o.pt.owner=null;o.pt.col=null;setRing(o.pt)}toast('🌊 '+(o.name||'Algo')+' afundou!');return}if(!o.onDestroy||o.name==='Almofada'||o.name==='Almofadinha')scorch(o.x,o.z,Math.min(o.ext||1,4)+.8);if(o.g&&!o.keep){scene.remove(o.g);disposeObj(o.g);o.gone=true}if(o.onDestroy)o.onDestroy(o);mow(o.x,o.z,(o.r||1)+1.5);surfDirty=true;boom(o.x,y,o.z,12);if(Math.hypot(o.x-camT.x,o.z-camT.z)<26)ft(['POW!','BUM!','CABUM!','CRASH!'][(Math.random()*4)|0],o.x,o.z,null,'pow');debris(o.x,y,o.z,o.debris||['#999'],o.dsize||.5,o.flat);vib(70);sfx('boom',o.x,o.z);
   const r=o.reward||{};if(r.pc)addPc(r.pc,o.x,o.z);if(r.marble){for(let k=0;k<r.marble;k++)pickup('marble',o.x+rnd(-1,1),o.z+rnd(-1,1))}
@@ -1633,18 +1636,18 @@ const bullets=[];
 const SHM={},SHG=lathe('shell',[[0,-.3],[.13,-.3],[.14,-.06],[.11,.12],[.055,.25],[0,.3]],10),YAX=new THREE.Vector3(0,1,0),_D=new THREE.Vector3();
 function shoot(x,y,z,ang,range,col,team,d){const m=new THREE.Mesh(SHG,SHM[col]||(SHM[col]=new THREE.MeshBasicMaterial({color:col})));m.position.set(x,y,z);scene.add(m);const gl=new THREE.Sprite(SHM['g'+col]||(SHM['g'+col]=new THREE.SpriteMaterial({map:SOFT,color:col,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.85})));gl.scale.setScalar(1.3);m.add(gl);const ex=x+Math.cos(ang)*range,ez=z-Math.sin(ang)*range;
   bullets.push({m,x,y,z,y0:y,vx:Math.cos(ang)*24,vz:-Math.sin(ang)*24,rg:range,trav:0,gEnd:ground(ex,ez).y,team,dmg:d||1})}
-function impact(b,g){catNear(b.x,b.z);for(let q=0;q<5;q++)part(b.x,b.y+.1,b.z,q%2?'#fff3a0':'#ffc860',b.vx*rnd(.1,.3)+rnd(-1.5,1.5),rnd(1,3.5),b.vz*rnd(.1,.3)+rnd(-1.5,1.5),rnd(.15,.3),6,.5);antsAt(b.x,b.z,2.1,b.team);if(b.team==='e'&&Math.hypot(b.x-tank.x,b.z-tank.z)<1.9)hurtPlayer(1);
+function impact(b,g){catNear(b.x,b.z);for(let q=0;q<5;q++)part(b.x,b.y+.1,b.z,q%2?'#fff3a0':'#ffc860',b.vx*rnd(.1,.3)+rnd(-1.5,1.5),rnd(1,3.5),b.vz*rnd(.1,.3)+rnd(-1.5,1.5),rnd(.15,.3),6,.5);antsAt(b.x,b.z,2.1,b.team);if((b.team==='e'||b.team==='b')&&hostile(b.team,'p')&&Math.hypot(b.x-tank.x,b.z-tank.z)<1.9)hurtPlayer(b.dmg);
   if(g.s){if(b.team==='p')damageSurf(g.s,b.dmg);boom(b.x,b.y,b.z,5)}
   else if(terrH(b.x,b.z)<0){sfx('splash',b.x,b.z);for(let q=0;q<8;q++)part(b.x,0,b.z,'#cfeeff',rnd(-1.5,1.5),rnd(2,5),rnd(-1.5,1.5),.6,9);if(terrH(b.x,b.z)>DEEP_H)crater(b.x,b.z,1.8,.24)}
   else{crater(b.x,b.z,1.8,.24);boom(b.x,b.y+.2,b.z,4);for(let q=0;q<6;q++)part(b.x,b.y,b.z,'#7a5a3a',rnd(-2.5,2.5),rnd(2,5),rnd(-2.5,2.5),.6,9)}
   sfx('thud',b.x,b.z);
   BALLS.forEach(o=>{if(o.dead||!o.ball)return;const dx=o.x-b.x,dz=o.z-b.z,d=Math.hypot(dx,dz);if(d<o.br+2.5&&d>.01){const k=(3/o.br)*(1-d/(o.br+2.5))*8;o.vx+=dx/d*k;o.vz+=dz/d*k}});
-  for(const o of OBS){if(o.dead||!o.hp||Math.abs(o.x-b.x)>o.ext+4||Math.abs(o.z-b.z)>o.ext+4)continue;if(o.team===b.team||(b.team==='t'&&o.team!=='e'))continue;if(obsHit(o,b.x,b.z,1.4))damage(o,b.dmg)}}
+  for(const o of OBS){if(o.dead||!o.hp||Math.abs(o.x-b.x)>o.ext+4||Math.abs(o.z-b.z)>o.ext+4)continue;if(!hostile(b.team,o.team)||(b.team==='t'&&o.team==='n'))continue;if(obsHit(o,b.x,b.z,1.4))damage(o,b.dmg)}}
 function updBullets(dt){for(let n=bullets.length-1;n>=0;n--){const b=bullets[n];let dead=false;const steps=Math.ceil(24*dt/.3),h=dt/steps;
   for(let s=0;s<steps&&!dead;s++){b.x+=b.vx*h;b.z+=b.vz*h;b.trav+=24*h;if(b.x<0||b.z<0||b.x>W||b.z>D){dead=true;break}
     const f=Math.min(1,b.trav/b.rg);b.y=lerp(b.y0,b.gEnd+.15,f)+Math.sin(Math.PI*f)*Math.min(1.6,b.rg*.1);
-    if(b.team==='e'&&MODE==='battle'&&PL.dead<=0&&Math.abs(b.x-tank.x)<1.1&&Math.abs(b.z-tank.z)<1.1&&b.y<tank.y+1.9){hurtPlayer(1);boom(b.x,b.y,b.z,5);dead=true;break}
-    for(const o of OBS){if(o.dead||Math.abs(o.x-b.x)>o.ext+4||Math.abs(o.z-b.z)>o.ext+4)continue;if(b.y<o.top&&obsHit(o,b.x,b.z,.15)){if(o.hp&&o.team!==b.team&&!(b.team==='t'&&o.team!=='e'))damage(o,b.dmg);boom(b.x,b.y,b.z,4);dead=true;break}}
+    if((b.team==='e'||b.team==='b')&&hostile(b.team,'p')&&MODE==='battle'&&PL.dead<=0&&Math.abs(b.x-tank.x)<1.1&&Math.abs(b.z-tank.z)<1.1&&b.y<tank.y+1.9){hurtPlayer(b.dmg);boom(b.x,b.y,b.z,5);dead=true;break}
+    for(const o of OBS){if(o.dead||Math.abs(o.x-b.x)>o.ext+4||Math.abs(o.z-b.z)>o.ext+4)continue;if(b.y<o.top&&obsHit(o,b.x,b.z,.15)){if(o.hp&&hostile(b.team,o.team)&&!(b.team==='t'&&o.team==='n'))damage(o,b.dmg);boom(b.x,b.y,b.z,4);dead=true;break}}
     if(dead)break;
     const g=ground(b.x,b.z);if(b.y<g.y||f>=1){impact(b,g);dead=true}}
   if(!dead){_D.set(b.vx,(b.y-b.m.position.y)/Math.max(dt,.001),b.vz).normalize();b.m.quaternion.setFromUnitVectors(YAX,_D);b.tr=!b.tr;if(b.tr)part(b.x,b.y,b.z,b.team==='e'?'#ffd8c8':'#ffffff',0,.3,0,.32,0,.75)}
@@ -1729,7 +1732,7 @@ function updTank(dt){
   const mr=magR();
   PICK.forEach(p=>{if(p.got)return;const d=Math.hypot(p.x-tank.x,p.z-tank.z);if(d<mr&&Math.abs(p.base-tank.y)<2.5){const k=Math.min(1,dt*8/Math.max(d,.3));p.x+=(tank.x-p.x)*k;p.z+=(tank.z-p.z)*k}
     if(d<1.1&&Math.abs(p.base-tank.y)<2.5){p.got=true;scene.remove(p.g);disposeObj(p.g);if(p.kind==='pc'){addPc(1,p.x,p.z);sfx('piece')}else{addMb(1,p.x,p.z);sfx('marble');vib(25)}}});
-  if(!won&&Math.hypot(tank.x-B2.x,tank.z-B2.z)<3.2){won=true;winScreen()}
+  if(!won&&MODE!=='battle'&&Math.hypot(tank.x-B2.x,tank.z-B2.z)<3.2){won=true;winScreen()}
   // dica de baú
   PTS.forEach(p=>{if(!p.hinted&&!p.owner&&Math.hypot(p.x-tank.x,p.z-tank.z)<6){p.hinted=true;toast('⭐ Baú de pecinhas! Construa um 🦾 coletor aqui (15🧩)')}})}
 function blockMsg(r){if(bumpT>0)return;bumpT=1.2;if(r===2)toast('Degrau alto! Faça uma 📐 rampa ou destrua o livro 💥');else if(r===3)toast('Água funda! Ache uma passagem ou faça uma 📏 ponte')}
@@ -1740,7 +1743,7 @@ function updBuildings(dt){
   baseT+=dt;if(baseT>=5){baseT=0;addPc(1,B1.x,B1.z)}
   OBS.forEach(o=>{if(o.dead)return;
     if(o.isCol){o.arm.rotation.y+=dt*(o.team==='p'?1.6:1.2);if(o.team==='p'){o.t+=dt;if(o.t>=2.5){o.t=0;addPc(1,o.x,o.z)}}}
-    else if(o.isTower){let best=null,bd=base.lvl>=4?16:13;OBS.forEach(e=>{if(e.dead||e.team!=='e'||!e.hp)return;const d=Math.hypot(e.x-o.x,e.z-o.z);if(d<bd){bd=d;best=e}});
+    else if(o.isTower){let best=null,bd=base.lvl>=4?16:13;OBS.forEach(e=>{if(e.dead||!e.hp||e.team==='n'||e.team==='p'||e.team==='t'||!hostile('p',e.team))return;const d=Math.hypot(e.x-o.x,e.z-o.z)-(e.boss?3:0);if(d<bd){bd=d;best=e}});
       if(!best){o.tg.rotation.y+=dt*.5;return}const a=Math.atan2(-(best.z-o.z),best.x-o.x);let d=a-o.tg.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));o.tg.rotation.y+=clamp(d,-4*dt,4*dt);
       o.cd-=dt;if(o.cd<=0&&Math.abs(d)<.15){o.cd=base.lvl>=4?.85:1.1;shoot(o.x+Math.cos(a)*1.1,o.top-.5,o.z-Math.sin(a)*1.1,a,Math.max(2,bd-1.1),'#9ff3e6','t',1)}}
     else if(o.repair){o.sign.rotation.y+=dt*1.6;o.t+=dt;if(o.t>=2.5){o.t=0;if(BASEO&&!BASEO.dead&&BASEO.hp<BASEO.maxhp){BASEO.hp=Math.min(BASEO.maxhp,BASEO.hp+2);updBase();heal(B1.x,B1.z)}
@@ -1748,9 +1751,9 @@ function updBuildings(dt){
       ALLY.forEach(a=>{if(!a.dead&&a.hp<a.max&&Math.hypot(a.x-o.x,a.z-o.z)<9){a.hp=Math.min(a.max,a.hp+1);heal(a.x,a.z)}})}}
     else if(o.shieldGen){o.spin.rotation.y+=dt*2.2;o.spin.rotation.x=Math.sin(performance.now()/700)*.4}
     else if(o.gum){o.t+=dt;if(o.t>=15){o.t=0;if(pcs>=10){pcs-=10;addMb(1,o.x,o.z);ft('-10 🧩',o.x+1,o.z,'#ffd23f')}}}
-    else if(o.team==='e'&&o.tg&&!(o.rise>0)){const d=Math.hypot(tank.x-o.x,tank.z-o.z);if(MODE==='battle'&&PL.dead<=0&&d<11.5){const a=Math.atan2(-(tank.z-o.z),tank.x-o.x);let dd=a-o.tg.rotation.y;dd=Math.atan2(Math.sin(dd),Math.cos(dd));o.tg.rotation.y+=clamp(dd,-3*dt,3*dt);o.cd=(o.cd||1)-dt;if(o.cd<=0&&Math.abs(dd)<.2){o.cd=DF.fire*1.2;shoot(o.x+Math.cos(a)*1.2,o.top-.5,o.z-Math.sin(a)*1.2,a+(Math.random()-.5)*.08*DF.spread,Math.max(2,d-1.2+(Math.random()-.5)*DF.spread),'#ff9a6a','e',1)}}else o.tg.rotation.y=Math.PI+Math.sin(performance.now()/1500+o.x)*.9}})}
+    else if(o.team==='e'&&o.tg&&!(o.rise>0)){const d=Math.hypot(tank.x-o.x,tank.z-o.z);if(MODE==='battle'&&!PACT&&PL.dead<=0&&d<11.5){const a=Math.atan2(-(tank.z-o.z),tank.x-o.x);let dd=a-o.tg.rotation.y;dd=Math.atan2(Math.sin(dd),Math.cos(dd));o.tg.rotation.y+=clamp(dd,-3*dt,3*dt);o.cd=(o.cd||1)-dt;if(o.cd<=0&&Math.abs(dd)<.2){o.cd=DF.fire*1.2;shoot(o.x+Math.cos(a)*1.2,o.top-.5,o.z-Math.sin(a)*1.2,a+(Math.random()-.5)*.08*DF.spread,Math.max(2,d-1.2+(Math.random()-.5)*DF.spread),'#ff9a6a','e',1)}}else o.tg.rotation.y=Math.PI+Math.sin(performance.now()/1500+o.x)*.9}})}
 
-function winScreen(){jingle([72,76,79,84,79,84],.13);const t=Math.round((performance.now()-startT)/1000);if(MODE==='battle'){paused=true;$('#ovT').textContent='🏆 Vocês pegaram a bandeira do forte!';$('#ovB').innerHTML='<ul><li>Dificuldade: <b>'+DF.n+'</b></li><li>Ondas aguentadas: <b>'+AI.waveN+'</b></li><li>Tanques inimigos derrubados: <b>'+AI.kills+'</b></li><li>Tempo: <b>'+Math.floor(t/60)+' min '+(t%60)+' s</b></li></ul>'+endButtons();$('#go').hidden=true;$('#blurT').hidden=true;showOv();$('#again').onclick=()=>location.reload();for(let q=0;q<40;q++)part(B2.x+rnd(-3,3),6,B2.z+rnd(-3,3),BRIGHT[q%6],rnd(-4,4),rnd(2,7),rnd(-4,4),1.6,5);return}
+function winScreen(){jingle([72,76,79,84,79,84],.13);const t=Math.round((performance.now()-startT)/1000);if(MODE==='battle'){paused=true;$('#ovT').textContent='🏆 Vocês derrubaram o forte e o super tanque!';$('#ovB').innerHTML='<ul><li>Dificuldade: <b>'+DF.n+'</b></li><li>Ondas aguentadas: <b>'+AI.waveN+'</b></li><li>Tanques inimigos derrubados: <b>'+AI.kills+'</b></li><li>Tempo: <b>'+Math.floor(t/60)+' min '+(t%60)+' s</b></li></ul>'+endButtons();$('#go').hidden=true;$('#blurT').hidden=true;showOv();$('#again').onclick=()=>location.reload();for(let q=0;q<40;q++)part(B2.x+rnd(-3,3),6,B2.z+rnd(-3,3),BRIGHT[q%6],rnd(-4,4),rnd(2,7),rnd(-4,4),1.6,5);return}
   $('#ovT').textContent='🚩 Vocês pegaram a bandeira!';
   $('#ovB').innerHTML='<ul><li>Tempo: <b>'+Math.floor(t/60)+' min '+(t%60)+' s</b></li><li>Pecinhas juntadas: <b>'+collected+'</b></li><li>Baús de vocês: <b>'+PTS.filter(p=>p.owner==='p').length+' de '+PTS.length+'</b></li><li>Atravessaram por: <b>'+(crossing||'um caminho só de vocês')+'</b></li><li>Mapa explorado: <b>'+Math.min(100,Math.round(explored/(W*D)*100))+'%</b></li></ul><p class="small">Na versão de verdade, o forte de almofadas se defende. Tente outro lado do forte ou continue juntando e construindo.</p>';
   $('#go').textContent='Continuar';$('#blurT').hidden=true;showOv();paused=true;
@@ -1875,7 +1878,7 @@ function updTruck(dt){const o=TRUCK;if(!o||o.dead)return;if(NAV.dirty&&MODE!=='b
   moveUnit(o,dir,hold,dt,maxSp()*.85);o.tank.bed.rotation.z=o.bed*.9;o.tank.bdirt.visible=o.load>0;o.tank.bdirt.scale.y=.3+o.load/12*.9}
 // ataque da retroescavadeira: encostar a pá nos inimigos
 function digRam(dt){DIG.ram-=dt;const spd=Math.hypot(tank.vx,tank.vz);if(spd<1.2||DIG.ram>0)return;const fx=tank.x+Math.cos(tank.head)*1.75,fz=tank.z-Math.sin(tank.head)*1.75;
-  for(const o of OBS){if(o.dead||o.team!=='e'||!o.hp||Math.abs(o.x-fx)>o.ext+2||Math.abs(o.z-fz)>o.ext+2)continue;if(!obsHit(o,fx,fz,.9))continue;DIG.ram=.5;damage(o,1.5+UP.cannon*.3);sfx('clank',fx,fz);shk=Math.max(shk,.25);vib(30);
+  for(const o of OBS){if(o.dead||(o.team!=='e'&&o.team!=='b')||!hostile('p',o.team)||!o.hp||Math.abs(o.x-fx)>o.ext+2||Math.abs(o.z-fz)>o.ext+2)continue;if(!obsHit(o,fx,fz,.9))continue;DIG.ram=.5;damage(o,1.5+UP.cannon*.3);sfx('clank',fx,fz);shk=Math.max(shk,.25);vib(30);
     for(let q=0;q<8;q++)part(fx,tank.y+.6,fz,q%2?'#fff3a0':'#ffc860',Math.cos(tank.head)*rnd(2,5)+rnd(-2,2),rnd(1,3),-Math.sin(tank.head)*rnd(2,5)+rnd(-2,2),.25,6,.5);break}}
 function animDig(dt){const m=DIGM;if(DIG.anim>0){DIG.anim=Math.max(0,DIG.anim-dt);const t=1-DIG.anim/.55;m.arm.rotation.z=-Math.sin(t*Math.PI)*.75;m.knee.rotation.z=-Math.sin(t*Math.PI)*.5}
   else if(DIG.anim<0){DIG.anim=Math.min(0,DIG.anim+dt);const t=1+DIG.anim/.55;m.arm.rotation.z=Math.sin(t*Math.PI)*.35;m.knee.rotation.z=Math.sin(t*Math.PI)*.9}else{m.arm.rotation.z*=.9;m.knee.rotation.z*=.9}
@@ -1898,9 +1901,11 @@ function renderBase(){const lv=base.lvl,L=BLV[lv+1],hp=BASEO?Math.round(BASEO.hp
   if(L)h+='<div class="up" style="background:#FFF6D0"><div><b>Próximo: nível '+(lv+1)+'</b><p>Área '+L.r+', vida +'+L.hp+'. Libera: '+L.un+'.</p><p><i>'+(lv+1===3?'A caixa de sapato vira uma caixa de brinquedo!':lv+1===4?'A caixa de brinquedo cresce e ganha mais brinquedos!':'Ganha blocos de montar e uma bandeira maior.')+'</i></p></div><button class="btn" id="bmUp"'+(pcs<L.c||mbs<L.m?' style="opacity:.55"':'')+'>'+L.c+' '+PCI+' + '+L.m+' 🔮</button></div>';
   else h+='<div class="up"><div><b>Nível máximo!</b><p>Sua base está completa.</p></div></div>';
   h+='<div class="up"><div><b>Garagem</b><p>'+(GAR&&!GAR.dead?'Construída. Chegue perto dela e toque no botão laranja <b>Garagem</b> (ou toque na própria garagem).':base.lvl<3?'Libera no nível 3.':'Ainda não construída: Construir → Garagem.')+'</p></div></div>';
+  if(MODE==='battle'&&!BOSS.bossDead&&!BOSS.fortDead)h+=PACT?'<div class="up" style="background:#E8F6DC"><div><b>🤝 Aliança ativa</b><p>O computador não ataca vocês e manda as ondas dele contra o super tanque. A aliança acaba quando o super tanque cair.</p></div></div>'
+    :'<div class="up" style="background:#EFE6FF"><div><b>🤝 Aliança com o computador</b><p>Ele para de atacar vocês e manda as ondas contra o <b>super tanque</b>. Quando o super tanque cair, a aliança acaba e ele volta a atacar.</p></div><button class="btn" id="bmPact"'+(pcs<30||mbs<3?' style="opacity:.55"':'')+'>30 '+PCI+' + 3 🔮</button></div>';
   $('#bmB').innerHTML=h}
 $('#bmX').addEventListener('click',()=>{$('#baseM').hidden=true;paused=false;last=performance.now()});
-$('#bmB').addEventListener('click',e=>{if(e.target.closest('#bmUp')){levelUp();renderBase()}});
+$('#bmB').addEventListener('click',e=>{if(e.target.closest('#bmUp')){levelUp();renderBase()}if(e.target.closest('#bmPact')){makePact();renderBase()}});
 $('#baseC').addEventListener('click',()=>{if(startT&&!won)openBase()});
 // tocar na base ou na garagem abre a janela delas (o raio da câmera passa perto do centro do objeto)
 function rayNear(sx,sy,x,y,z,r){ndc.set(sx/SW*2-1,-(sy/SH)*2+1);ray.setFromCamera(ndc,camera);return ray.ray.distanceSqToPoint(new THREE.Vector3(x,y,z))<r*r}
@@ -1924,15 +1929,16 @@ function navBuild(){const B=NAV.blocked;B.fill(0);for(let j=0;j<D;j++)for(let i=
     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(obsHit(o,i+.5,j+.5,.7))B[j*W+i]=1}
   NAV.fields={};NAV.dirty=false}
 const HK=new Int32Array(W*D*9),HV=new Float32Array(W*D*9),DONE=new Uint8Array(W*D);
+const NDI=[1,-1,0,0,1,1,-1,-1],NDJ=[0,0,1,-1,1,-1,1,-1],NDC=[1,1,1,1,1.414,1.414,1.414,1.414],NCT=new Float32Array(16).fill(1);TI.forEach((t,k)=>{NCT[k]=1/Math.max(.35,t[2]||0)});
 function field(key,tx,tz,sr){if(NAV.fields[key])return NAV.fields[key];{const ks=Object.keys(NAV.fields);if(ks.length>=40)for(let i=0;i<10;i++)delete NAV.fields[ks[i]]}const F=new Float32Array(W*D).fill(1e9),B=NAV.blocked,G=NAV.gy;
   let hn=0;DONE.fill(0);
   const push=(k,v)=>{let i=hn++;while(i>0){const p=(i-1)>>1;if(HV[p]<=v)break;HK[i]=HK[p];HV[i]=HV[p];i=p}HK[i]=k;HV[i]=v};
   let popK=0,popV=0;const pop=()=>{popK=HK[0];popV=HV[0];const lk=HK[--hn],lv=HV[hn];let i=0;for(;;){const l=2*i+1;if(l>=hn)break;let m=l;if(l+1<hn&&HV[l+1]<HV[l])m=l+1;if(HV[m]>=lv)break;HK[i]=HK[m];HV[i]=HV[m];i=m}HK[i]=lk;HV[i]=lv};
   for(let j=Math.floor(tz-sr);j<=tz+sr;j++)for(let i=Math.floor(tx-sr);i<=tx+sr;i++){if(i<0||j<0||i>=W||j>=D)continue;const k=j*W+i;if(B[k]||Math.hypot(i+.5-tx,j+.5-tz)>sr)continue;F[k]=0;push(k,0)}
-  const N8=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
-  while(hn>0){pop();const c=popK,v=popV;if(DONE[c]||v>F[c])continue;DONE[c]=1;const ci=c%W,cj=(c/W)|0;
-    for(const[di,dj,dc]of N8){const ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=W||nj>=D)continue;const n=nj*W+ni;if(B[n])continue;if(di&&dj&&(B[cj*W+ni]||B[nj*W+ci]))continue;if(G[c]-G[n]>.5)continue;
-      if(DONE[n])continue;const sp=TI[TYG[n]]?TI[TYG[n]][2]:1,nv=v+dc/Math.max(.35,sp);if(nv<F[n]-1e-4){F[n]=nv;push(n,nv)}}}
+  // vizinhos em listas simples (bem mais rápido no celular que desmontar arrays a cada passo)
+  while(hn>0){pop();const c=popK,v=popV;if(DONE[c]||v>F[c])continue;DONE[c]=1;const ci=c%W,cj=(c/W)|0,gc=G[c];
+    for(let q=0;q<8;q++){const di=NDI[q],dj=NDJ[q],ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=W||nj>=D)continue;const n=c+dj*W+di;if(B[n]||DONE[n])continue;if(q>3&&(B[c+di]||B[c+dj*W]))continue;if(gc-G[n]>.5)continue;
+      const nv=v+NDC[q]*NCT[TYG[n]];if(nv<F[n]-1e-4){F[n]=nv;push(n,nv)}}}
   return NAV.fields[key]=F}
 function fieldDir(F,x,z){const i=clamp(x|0,0,W-1),j=clamp(z|0,0,D-1);let k=j*W+i,best=F[k],bi=-1,bj=-1;
   const R2=best>=1e9?3:1;for(let dj=-R2;dj<=R2;dj++)for(let di=-R2;di<=R2;di++){if(!di&&!dj)continue;const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=W||nj>=D)continue;const v=F[nj*W+ni];if(v<best){best=v;bi=ni;bj=nj}}
@@ -1955,7 +1961,9 @@ function chooseRoute(){let best=null,bs=1e9;for(const k in CROSS){const c=CROSS[
   let def=0;OBS.forEach(o=>{if(o.dead||o.team!=='p'||!o.hp)return;const d=Math.hypot(o.x-c.x,o.z-c.z);if(o.isTower&&d<16)def+=3;else if(o.name==='Muro'&&d<10)def+=.35});
   const sc=def+AI.deaths[k]*1.1+AI.camp[k]*.06+(k===AI.last?1.6:0)+Math.random()*2.4;if(sc<bs){bs=sc;best=k}}return best}
 function chooseApproach(){let best=APPROACH[0],bs=1e9;APPROACH.forEach(a=>{let def=0;OBS.forEach(o=>{if(!o.dead&&o.team==='p'&&o.isTower&&Math.hypot(o.x-a.x,o.z-a.z)<14)def+=3});const sc=def+Math.random()*2.6+(a.k==='tras'?1.2:0)+(AI.waveN<1&&a.k!=='frente'?3:0);if(sc<bs){bs=sc;best=a}});return best}
-function sendWave(){let size=Math.min(DF.max,2+Math.floor(AI.waveN*.7));const low=BASEO&&BASEO.hp<BASEO.maxhp*.35;if(low)size=Math.max(1,size-1);const cost=12*size;
+function sendWave(){if(PACT&&!BOSS.bossDead){const size=Math.min(DF.max,2+Math.floor(AI.waveN*.7)),cost=12*size;if(AI.money<cost){AI.waveT=6;return}AI.money-=cost;AI.waveN++;const wp=[{k:'boss',x:B3.x,z:B3.z,sr:7}];
+    for(let i=0;i<size;i++)setTimeout(()=>{if(MODE==='battle'&&!won&&PACT)spawnEnemy('S','attack',{wp,route:null})},i*900);AI.waveT=Math.max(22,DF.gap-AI.waveN*2);banner('ONDA '+AI.waveN+' ALIADA',size+' tanques do computador vão atacar o super tanque','good');return}
+  let size=Math.min(DF.max,2+Math.floor(AI.waveN*.7));const low=BASEO&&BASEO.hp<BASEO.maxhp*.35;if(low)size=Math.max(1,size-1);const cost=12*size;
   if(AI.money<cost){AI.waveT=6;return}const r=chooseRoute();
   if(!r){// todas as travessias cortadas: manda um construtor fazer uma ponte
     AI.waveT=8;if(!AI.list.some(o=>!o.dead&&o.role==='bridge')&&AI.money>=15){const ks=Object.keys(CROSS).filter(k=>bridgeSpot(k)).sort((a,b)=>Math.hypot(CROSS[a].x-B2.x,CROSS[a].z-B2.z)-Math.hypot(CROSS[b].x-B2.x,CROSS[b].z-B2.z));
@@ -1965,7 +1973,8 @@ function sendWave(){let size=Math.min(DF.max,2+Math.floor(AI.waveN*.7));const lo
   for(let i=0;i<size;i++)setTimeout(()=>{if(MODE==='battle'&&!won)spawnEnemy(r,'attack',{wp})},i*900);
   AI.waveT=Math.max(22,DF.gap-AI.waveN*2)+(low?15:0);AI.arrow=CROSS[r];AI.arrowT=8;AI.warn10=false;banner('ONDA '+AI.waveN+'!',size+' tanques '+CROSS[r].n);
   toast('⚠️ Onda '+AI.waveN+': '+size+' tanques vêm '+CROSS[r].n+ap.t+'!');sfx('horn');if(low)setTimeout(()=>toast('O computador está reagrupando: aproveitem para consertar a defesa!'),3500)}
-function enemyTarget(o){let best=null,bd=1e9;if(PL.dead<=0){const d=Math.hypot(tank.x-o.x,tank.z-o.z);if(d<12){best={x:tank.x,z:tank.z,y:tank.y,d,pl:true};bd=d*.8}}
+function enemyTarget(o){if(PACT){let best=null,bd=14;for(const q of OBS){if(q.dead||q.team!=='b'||!q.hp)continue;const d=Math.hypot(q.x-o.x,q.z-o.z)-(q.ext||1);if(d<bd){bd=d;best={x:q.x,z:q.z,y:q.top-1,d:Math.hypot(q.x-o.x,q.z-o.z),q}}}return best}
+  let best=null,bd=1e9;if(PL.dead<=0){const d=Math.hypot(tank.x-o.x,tank.z-o.z);if(d<12){best={x:tank.x,z:tank.z,y:tank.y,d,pl:true};bd=d*.8}}
   for(const q of OBS){if(q.dead||q.team!=='p'||!q.hp)continue;const d=Math.hypot(q.x-o.x,q.z-o.z)-q.ext;const lim=q.isBase?13:10;if(d<lim&&d<bd){bd=d;best={x:q.x,z:q.z,y:q.top-1,d:Math.hypot(q.x-o.x,q.z-o.z),q}}}return best}
 function updEnemies(dt){for(let n=AI.list.length-1;n>=0;n--){const o=AI.list[n];if(o.dead){AI.list.splice(n,1);continue}if(o.sinking)continue;
   const T=enemyTarget(o);let dir=null,hold=false;
@@ -2001,12 +2010,12 @@ function moveUnit(o,dir,hold,dt,spb){
   const gy=Math.max(ground(o.x,o.z).y,-.45);o.y+=(gy-o.y)*Math.min(1,dt*10);o.top=o.y+1.7;
   const spd=Math.hypot(o.vx,o.vz);if(spd>.4){const want=Math.atan2(-o.vz,o.vx);let d=want-o.head;d=Math.atan2(Math.sin(d),Math.cos(d));o.head+=clamp(d,-5*dt,5*dt)}
   o.g.position.set(o.x,o.y,o.z);o.g.rotation.y=o.head;if(spd>.8)mow(o.x,o.z,1,o.head)}
-function updAI(dt){if(MODE!=='battle'||won)return;
+function updAI(dt){if(MODE!=='battle'||won)return;if(BOSS.fortDead){updAllies(dt);updEnemies(dt);return}
   if(NAV.dirty){NAV.t-=dt;if(NAV.t<=0){navBuild();NAV.t=4;for(const k in CROSS){const op=crossOpen(k);if(AI.open&&AI.open[k]!==op)banner(op?'PASSAGEM ABERTA':'PASSAGEM CORTADA',(op?'Dá para passar ':'Não dá mais para passar ')+CROSS[k].n,op?'good':'blue');(AI.open=AI.open||{})[k]=op}}}
   const ec=PTS.filter(p=>p.owner==='e').length;AI.money+=dt*DF.inc*(.8+.45*ec);
   for(const k in CROSS)AI.camp[k]=AI.camp[k]*Math.exp(-dt/60)+(Math.hypot(tank.x-CROSS[k].x,tank.z-CROSS[k].z)<16?dt:0);
   AI.waveT-=dt;if(!AI.warn10&&AI.waveT<10&&AI.waveT>0){AI.warn10=true;toast('⏰ Próximo ataque em 10 segundos!')}if(AI.waveT<=0)sendWave();
-  AI.guardT-=dt;if(AI.guardT<=0){AI.guardT=7;const gs=AI.list.filter(o=>!o.dead&&o.role==='guard').length;if(Math.hypot(tank.x-B2.x,tank.z-B2.z)<40&&gs<DF.guards&&AI.money>=10){AI.money-=10;const o=spawnEnemy(['N','B','S'][(Math.random()*3)|0],'guard');o.px=B2.x+rnd(-14,-10);o.pz=B2.z+rnd(-8,8);toast('🔴 O forte mandou um tanque de guarda!')}}
+  AI.guardT-=dt;if(AI.guardT<=0){AI.guardT=7;const gs=AI.list.filter(o=>!o.dead&&o.role==='guard').length;if(!PACT&&Math.hypot(tank.x-B2.x,tank.z-B2.z)<40&&gs<DF.guards&&AI.money>=10){AI.money-=10;const o=spawnEnemy(['N','B','S'][(Math.random()*3)|0],'guard');o.px=B2.x+rnd(-14,-10);o.pz=B2.z+rnd(-8,8);toast('🔴 O forte mandou um tanque de guarda!')}}
   AI.buildT-=dt;if(AI.buildT<=0){AI.buildT=28;const free=PTS.map((p,i)=>({p,i})).filter(q=>!q.p.owner).sort((a,b)=>Math.hypot(a.p.x-B2.x,a.p.z-B2.z)-Math.hypot(b.p.x-B2.x,b.p.z-B2.z));
     if(free.length&&AI.money>=20&&!AI.list.some(o=>!o.dead&&o.role==='builder')){AI.money-=20;const q=free[0];spawnEnemy('B','builder',{pt:q.p,pi:q.i,reward:{pc:5},name:'Construtor inimigo'});toast('🟠 Um construtor inimigo saiu para tomar um baú!')}}
   AI.defT=(AI.defT==null?75:AI.defT)-dt;if(AI.defT<=0){AI.defT=26;const have=OBS.filter(o=>o.reinf&&!o.dead).length;if(have<2&&AI.money>=25&&AI.waveN>=1){const sp=[[B2.x-17,B2.z-9],[B2.x-17,B2.z+9],[B2.x-20,B2.z+1]].find(([x,z])=>!OBS.some(o=>!o.dead&&obsHit(o,x,z,1.6))&&ground(x,z).y>=0&&!(terrH(x,z)<0));if(sp){AI.money-=25;buildEnemyTower(sp[0],sp[1])}}}
@@ -2033,12 +2042,12 @@ function loseScreen(){if(won)return;jingle([67,64,60,55,48],.24);won=true;paused
 /* ================= AJUDA ================= */
 const HELP='<h2>Como jogar</h2><ul><li><b>Polegar esquerdo:</b> dirigir. <b>Direito:</b> mirar e atirar.</li><li><b>Água:</b> rasa deixa lento; funda (azul-escura) ninguém atravessa. Tiro no chão abre buraco; tiro de novo na poça deixa funda. Buraco encostado no rio enche na hora: dá para cortar as passagens. Quem estiver em cima afunda!</li><li>Grama alta, areia, lama e poças deixam o tanque lento. Trilhas e livros são rápidos.</li><li>Livros finos o tanque sobe direto. Livros grossos só com <b>📐 rampa</b> (ou derrubando o livro). Água funda só pelas passagens secas, pela régua ou com uma <b>📏 ponte</b> sua.</li><li><b>Quase tudo quebra:</b> blocos, copinhos, cartas, vasos, pedras, a bola, o regador (vira lama), livros, rampas, a régua e as almofadas do forte (abre entradas novas). Os tiros abrem buracos que enchem de água, e o tanque amassa a grama alta.</li></ul>'+
  '<h2>Base, garagem e máquinas</h2><ul><li><b>Níveis da base (até o 4):</b> cada nível aumenta a área onde dá para construir, dá mais vida à caixa e libera construções. Nível 2: Máquina, Binóculo e Escudo. Nível 3: Garagem e Retroescavadeira. Nível 4: Caminhão e torres mais fortes.</li><li><b>Garagem:</b> chegue na porta e toque em <b>Garagem</b> para trocar de veículo. O que fica guardado está seguro; se a garagem cair, os veículos saem com pouca vida. Veículo parado lá fora: chegue perto e toque em <b>Entrar</b>.</li><li><b>Retroescavadeira:</b> não atira. Puxe o polegar direito para <b>cavar</b> (cabem 3 pás no balde) e toque em <b>Despejar</b> para fazer um morro ou tapar água. Para atacar, encoste a pá nos inimigos.</li><li><b>Caminhão:</b> acompanha a retroescavadeira e recebe a terra (12 pás). Com terra nele, <b>Despejar</b> manda o caminhão despejar onde você mirar.</li><li>Use morros para atrapalhar o caminho dos inimigos ou pôr uma torre lá em cima. Buraco perto do rio enche de água.</li></ul>'+
- '<h2>Economia</h2><ul><li><b>🧩 Pecinhas</b> constroem tudo. Estão soltas pelo quintal, saem de coisas derrubadas e dos <b>coletores</b>.</li><li><b>⭐ Baús</b> espalhados pelos lados: com um <b>🦾 coletor</b> (15🧩) o baú rende pecinhas sozinho e amplia a área onde vocês podem construir.</li><li><b>🔮 Bolinhas de gude</b> são raras: em cima de livros, dentro de copinhos, no meio da lagoa. Servem para <b>🔧 melhorar o tanque</b> e subir a base.</li><li>Dois baús são do computador: derrube o coletor dele e tome o baú.</li><li>O forte de almofadas tem entradas pelos quatro lados. Chegue na bandeira vermelha!</li></ul><h2>Novidades</h2><ul><li><b>🤖 Ajudantes:</b> escolha 0, 1 ou 2 tanques aliados antes da batalha. Eles seguem você, defendem a caixa e cada um tem as próprias melhorias.</li><li><b>🔧 Melhorias sem limite:</b> canhão, esteiras, blindagem e ímã sobem de nível para sempre. As 🔮 bolinhas reaparecem pelo quintal (piscam no minimapa).</li><li><b>🛠️ Oficina</b> conserta a caixa e os tanques por perto. <b>🛡️ Escudo</b> (base nv.2) corta pela metade o dano na caixa.</li><li><b>🐜 Formigas:</b> se levarem tiro, ficam bravas, sobem no tanque e roubam pecinhas. Passe pela água para elas se afogarem.</li><li><b>Câmera:</b> as setas verdes do minimapa giram a vista; o botão <b>Câmera</b> aproxima, afasta ou mostra a vista panorâmica. A bússola e o minimapa giram junto. Toque no minimapa para ver o quintal inteiro.</li><li><b>Tiro:</b> arraste o polegar direito para mirar (quanto mais puxa, mais longe) ou dê um toque rápido no lado direito para atirar para onde o canhão aponta.</li></ul><p class="small">Fique de olho: as formigas carregam pecinhas, o aspirador robô passa varrendo tudo e o gato às vezes deita na régua. A mangueira esguicha se levar tiro.</p><p class="small">No modo batalha, o forte manda ondas de tanques, guardas e construtores, e pode levantar até duas torres de reforço.</p>';
+ '<h2>Economia</h2><ul><li><b>🧩 Pecinhas</b> constroem tudo. Estão soltas pelo quintal, saem de coisas derrubadas e dos <b>coletores</b>.</li><li><b>⭐ Baús</b> espalhados pelos lados: com um <b>🦾 coletor</b> (15🧩) o baú rende pecinhas sozinho e amplia a área onde vocês podem construir.</li><li><b>🔮 Bolinhas de gude</b> são raras: em cima de livros, dentro de copinhos, no meio da lagoa. Servem para <b>🔧 melhorar o tanque</b> e subir a base.</li><li>Dois baús são do computador: derrube o coletor dele e tome o baú.</li><li>São três times: vocês, o computador (forte de almofadas) e o <b>super tanque</b> (base grande no canto sudeste). Para vencer, derrube o forte (atire no cobertor do meio) e o super tanque. Na janela da base dá para fazer <b>aliança</b> com o computador contra o super tanque.</li></ul><h2>Novidades</h2><ul><li><b>🤖 Ajudantes:</b> escolha 0, 1 ou 2 tanques aliados antes da batalha. Eles seguem você, defendem a caixa e cada um tem as próprias melhorias.</li><li><b>🔧 Melhorias sem limite:</b> canhão, esteiras, blindagem e ímã sobem de nível para sempre. As 🔮 bolinhas reaparecem pelo quintal (piscam no minimapa).</li><li><b>🛠️ Oficina</b> conserta a caixa e os tanques por perto. <b>🛡️ Escudo</b> (base nv.2) corta pela metade o dano na caixa.</li><li><b>🐜 Formigas:</b> se levarem tiro, ficam bravas, sobem no tanque e roubam pecinhas. Passe pela água para elas se afogarem.</li><li><b>Câmera:</b> as setas verdes do minimapa giram a vista; o botão <b>Câmera</b> aproxima, afasta ou mostra a vista panorâmica. A bússola e o minimapa giram junto. Toque no minimapa para ver o quintal inteiro.</li><li><b>Tiro:</b> arraste o polegar direito para mirar (quanto mais puxa, mais longe) ou dê um toque rápido no lado direito para atirar para onde o canhão aponta.</li></ul><p class="small">Fique de olho: as formigas carregam pecinhas, o aspirador robô passa varrendo tudo e o gato às vezes deita na régua. A mangueira esguicha se levar tiro.</p><p class="small">No modo batalha, o forte manda ondas de tanques, guardas e construtores, e pode levantar até duas torres de reforço.</p>';
 const STAR='<svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z" stroke="#2B1A0E" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const START='<div class="box"><div><div class="title"><span class="toy t1">TANQUES</span><span class="toy t2">DE BRINQUEDO</span><em>o quintal</em></div>'+
  '<div class="picks"><div class="pk"><span>Ajudantes</span><button class="hlp" data-h="0" aria-label="Nenhum ajudante">0</button><button class="hlp on" data-h="1" aria-label="1 ajudante">1</button><button class="hlp" data-h="2" aria-label="2 ajudantes">2</button></div>'+
  '<div class="pk"><span>Dificuldade</span><button class="dif" data-d="facil" aria-label="Fácil">'+STAR+'</button><button class="dif on" data-d="normal" aria-label="Normal">'+STAR+'</button><button class="dif" data-d="dificil" aria-label="Difícil">'+STAR+'</button><b class="dname" id="dname">Normal</b></div></div></div>'+
- '<div class="tags"><button class="mode bt" data-m="battle"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/></svg><span class="toy">BATALHA</span>Defenda a caixa e pegue a bandeira</button>'+
+ '<div class="tags"><button class="mode bt" data-m="battle"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/></svg><span class="toy">BATALHA</span>Defenda a caixa e derrube as bases inimigas</button>'+
  '<button class="mode ex" data-m="explore"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B1A0E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span class="toy">EXPLORAR</span>Passeie, junte e construa à vontade</button>'+
  '<div class="small2"><button class="pill wbtn" data-v="worlds">Meus mundos</button><button class="pill" data-v="help">Como jogar</button><button class="pill" data-v="set" aria-label="Ajustes">Ajustes</button></div></div></div>';
 let ovView='start';
@@ -2056,7 +2065,7 @@ $('#ovB').addEventListener('click',e=>{const h=e.target.closest('.hlp');if(h){al
   if(e.target.closest('#wsaveB')){const nm=($('#wname').value||'').trim()||'Meu mundo';if(saveWorld(nm,false)){toast('💾 Mundo "'+nm+'" salvo!');sfx('pling');showSub('pause')}return}
   const m=e.target.closest('.mode');if(m)startGame(m.dataset.m)});
 function startGame(m){initAudio();document.body.classList.remove('atstart');MODE=m;$('#ov').hidden=true;$('#ov').classList.remove('start');$('#go').hidden=false;$('#go').textContent='Continuar';paused=false;last=performance.now();if(!startT)startT=performance.now();
-  if(m==='battle'){$('#hpC').hidden=false;$('#baseC').hidden=false;PL.hp=PL.max;updHP();updBase();AI.waveT=DF.first;navBuild();for(let i=0;i<allyN;i++)spawnAlly(i);if(allyN){$('#allyC').hidden=false;updAllyC()}banner('BATALHA!','Dificuldade '+DF.n+'. O 1º ataque vem em '+DF.first+' s')}else banner('EXPLORAR','Passeie, junte pecinhas e construa','good')}
+  if(m==='battle'){$('#hpC').hidden=false;$('#baseC').hidden=false;PL.hp=PL.max;updHP();updBase();AI.waveT=DF.first;fortCore();BOSS.o.hp=BOSS.o.mhp=bossHP();navBuild();for(let i=0;i<allyN;i++)spawnAlly(i);if(allyN){$('#allyC').hidden=false;updAllyC()}banner('BATALHA!','Derrube o forte de almofadas e o super tanque. 1º ataque em '+DF.first+' s')}else banner('EXPLORAR','Passeie, junte pecinhas e construa','good')}
 $('#helpB').addEventListener('click',()=>{if(won||!startT)return;showSub('pause');paused=true});
 let blurOn=true;try{blurOn=localStorage.getItem('tq_blur')!=='0'}catch(e){}$('#blurC').checked=blurOn;
 $('#blurC').addEventListener('change',e=>{blurOn=e.target.checked;try{localStorage.setItem('tq_blur',blurOn?'1':'0')}catch(_){}});
@@ -2150,7 +2159,7 @@ function frame(now){if(cap30&&now-lastDraw<30){requestAnimationFrame(frame);retu
   base.flag.rotation.y=Math.sin(t*3)*.3;enemy.flag.rotation.y=Math.sin(t*3+1)*.3;
   PICK.forEach(p=>{if(p.got)return;p.g.position.set(p.x,p.base+Math.sin(t*3+p.x)*.12,p.z);p.g.rotation.y+=dt*1.8});
   for(const p of pool){if(p.life<=0)continue;p.life-=dt;if(p.life<=0){p.m.visible=false;continue}p.vy-=p.g*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;const u=p.life/p.max;p.m.material.opacity=p.grow?Math.min(1,u*1.6)*.75:u;p.m.scale.setScalar(p.grow?p.s*(1.5-u):p.s*(.5+u*.7))}
-  updFX(dt);if(!paused){updMarbles(dt);updLeaves(dt);updFloat(dt)}if(BUBBLE.visible){BUBBLE.flash=Math.max(0,BUBBLE.flash-dt*2);BUBBLE.material.opacity=.42+BUBBLE.flash*.45;BUBBLE.material.emissiveIntensity=.5+BUBBLE.flash;BUBBLE.material.map.offset.x=(t*.02)%1;BUBBLE.rotation.y=t*.05}
+  updFX(dt);if(!paused){updMarbles(dt);updLeaves(dt);updFloat(dt);updBoss(dt)}if(BUBBLE.visible){BUBBLE.flash=Math.max(0,BUBBLE.flash-dt*2);BUBBLE.material.opacity=.42+BUBBLE.flash*.45;BUBBLE.material.emissiveIntensity=.5+BUBBLE.flash;BUBBLE.material.map.offset.x=(t*.02)%1;BUBBLE.rotation.y=t*.05}
   for(let n=DEB.length-1;n>=0;n--){const d=DEB[n];d.age+=dt;if(d.age>5){const k=Math.max(0,1-(d.age-5)/1.6);d.m.scale.set(d.sx*k,d.sy*k,d.sz*k);d.m.position.y-=dt*.15;if(k<=0){scene.remove(d.m);DEB.splice(n,1);continue}}}
   for(const d of DEB){if(d.rest)continue;d.vy-=14*dt;d.m.position.x+=d.vx*dt;d.m.position.y+=d.vy*dt;d.m.position.z+=d.vz*dt;d.m.rotation.x+=d.rx*dt;d.m.rotation.z+=d.rz*dt;
     const gy=Math.max(ground(d.m.position.x,d.m.position.z).y,-.6)+d.h;if(d.m.position.y<gy){d.m.position.y=gy;d.vy*=-.3;d.vx*=.6;d.vz*=.6;d.rx*=.5;d.rz*=.5;if(Math.abs(d.vy)<1.2&&Math.hypot(d.vx,d.vz)<.6){d.rest=true;d.m.rotation.x=Math.round(d.m.rotation.x/1.5708)*1.5708;d.m.rotation.z=Math.round(d.m.rotation.z/1.5708)*1.5708}}}
@@ -2174,6 +2183,117 @@ depthPaint(0,0,W,D);
 // prepara todos os shaders já no carregamento, para nada travar quando um objeto novo aparece na tela
 {const tl=circleLine(0,0,1,'#ffffff');try{renderer.compile(scene,camera);renderer.compile(pscene,pcam)}catch(e){}dropLine(tl)}
 requestAnimationFrame(frame);
+/* ================= TRÊS TIMES: VOCÊ, O COMPUTADOR E O SUPER TANQUE ================= */
+// times: 'p' você (e ajudantes), 'e' computador (forte de almofadas), 'b' super tanque (base no canto sudeste), 'n' objetos do quintal, 't' torres suas
+// aliança (PACT): você e o computador param de se atacar e as ondas dele vão para a base do super tanque; acaba quando o super tanque cai
+let PACT=false;const BSK=1.35;// o super tanque tem 11,6 de comprido: quase 5× o seu tanque
+const BOSS={o:null,st:null,fortDead:false,bossDead:false,cd:3,scd:[1.2,1.9],orbit:0,core:null,warned:false,tip:false};
+function hostile(a,b){if(a===b)return false;if(a==='t')a='p';if(b==='t')b='p';if(PACT&&((a==='p'&&b==='e')||(a==='e'&&b==='p')))return false;return true}
+const BOSSC={hull:'#4b3d78',dark:'#241c3a',plate:'#6a58a8',gold:'#f2c230',steel:'#b9bccb'};
+const crownTex=()=>ctex('crown',128,128,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#2a1f45';c.beginPath();c.arc(64,64,60,0,7);c.fill();c.lineWidth=6;c.strokeStyle='#f2c230';c.stroke();
+  c.fillStyle='#f2c230';c.beginPath();c.moveTo(28,84);c.lineTo(22,42);c.lineTo(44,60);c.lineTo(64,32);c.lineTo(84,60);c.lineTo(106,42);c.lineTo(100,84);c.closePath();c.fill();c.strokeStyle='#8a5a10';c.lineWidth=3;c.stroke();
+  c.fillStyle='#ff4d6a';for(const[x,y]of[[22,42],[64,32],[106,42]]){c.beginPath();c.arc(x,y,6,0,7);c.fill()}c.fillStyle='#f2c230';c.fillRect(28,86,72,10)});
+// o super tanque: 8,6 de comprido (3,5× o seu), esteiras com 7 rodas, saias com rebites, canhão duplo, duas torretas pequenas e uma chave de corda dourada atrás
+function makeSuperTank(){const g=new THREE.Group(),tilt=new THREE.Group(),tg=new THREE.Group();g.add(tilt);const C=BOSSC,tm=tmat('treadB',treadTex(),{shininess:20});
+  for(const s of[-1,1]){mesh(rbox(8.6,1.9,1.5,.62),tm,0,.98,2.35*s,tilt);
+    for(let k=0;k<7;k++){const x=-3.3+k*1.1,wh=mesh(CY(.62,.62,.26,18),C.steel,x,.86,3.1*s,tilt,{shininess:110,specular:0xffffff});wh.rotation.x=Math.PI/2;const hb=mesh(CY(.26,.26,.3,10),C.dark,x,.86,3.14*s,tilt);hb.rotation.x=Math.PI/2;
+      for(let b=0;b<5;b++){const a=b*1.2566,bt=mesh(CY(.05,.05,.32,6),C.gold,x+Math.cos(a)*.42,.86+Math.sin(a)*.42,3.13*s,tilt,{shininess:120});bt.rotation.x=Math.PI/2}}
+    for(const x of[-4.05,4.05]){const sp=mesh(CY(.72,.72,.3,16),C.dark,x,1.15,3.05*s,tilt);sp.rotation.x=Math.PI/2}// rodas motriz e guia
+    mesh(rbox(8.9,.28,1.75,.1),C.plate,0,2.02,2.35*s,tilt,{shininess:70});// para-lama
+    mesh(rbox(7.6,.95,.18,.06),C.hull,0,1.5,3.36*s,tilt,{shininess:70,specular:0x555555});// saia
+    for(let k=0;k<12;k++)mesh(SP(.07,8,6),C.gold,-3.5+k*.64,1.82,3.46*s,tilt,{shininess:120});
+    for(let k=0;k<3;k++)mesh(BX(.9,.7,.45),C.dark,-2.4+k*2.4,2.42,2.7*s,tilt,{shininess:30})}// caixas de ferramentas no para-lama
+  mesh(rbox(7.2,1.5,4.2,.35),C.hull,0,2.75,0,tilt,{shininess:75,specular:0x666666});
+  {const gl=mesh(rbox(1.8,1.1,4,.3),C.plate,3.45,2.55,0,tilt,{shininess:75});gl.rotation.z=-.55}// frente inclinada
+  for(const s of[-1,1]){mesh(CY(.32,.36,.3,16),C.dark,4.1,2.9,1.45*s,tilt).rotation.z=Math.PI/2;mesh(SP(.27,12,10),'#fff3a0',4.25,2.9,1.45*s,tilt,{emissive:'#ffcc33',emissiveIntensity:.6,shininess:120})}
+  for(let k=0;k<6;k++)mesh(BX(.18,.08,3.2),C.dark,-2.3-k*.32,3.53,0,tilt);// grade do motor
+  for(const s of[-1,1]){const ex=mesh(CY(.26,.3,1.4,12),'#5a5a62',-3.95,3.1,1.35*s,tilt,{shininess:90});ex.rotation.z=Math.PI/2;mesh(CY(.2,.2,.1,12),'#1a1a1a',-4.66,3.1,1.35*s,tilt).rotation.z=Math.PI/2}
+  // chave de corda dourada (é um brinquedo!)
+  const key=new THREE.Group();key.position.set(-3.6,3.7,0);tilt.add(key);mesh(CY(.16,.16,1.2,10),C.gold,0,.5,0,key,{shininess:140,specular:0xffffff});
+  for(const s of[-1,1]){const lp=mesh(geo('keyloop',()=>new THREE.TorusGeometry(.62,.2,10,22)),C.gold,0,1.3,.62*s,key,{shininess:140,specular:0xffffff});lp.rotation.y=Math.PI/2}
+  // torre principal
+  tg.position.y=3.5;tilt.add(tg);mesh(lathe('bturret',[[0,0],[2.35,0],[2.45,.2],[2.2,1.2],[1.5,1.6],[0,1.65]],32),C.hull,0,0,0,tg,{shininess:85,specular:0x777777});
+  mesh(CY(2.5,2.5,.18,32),C.gold,0,.1,0,tg,{shininess:120});
+  const dc=new THREE.Mesh(geo('bdecal',()=>new THREE.CircleGeometry(.95,28)),new THREE.MeshBasicMaterial({map:crownTex(),transparent:true,depthWrite:false}));dc.rotation.x=-Math.PI/2;dc.position.set(-.4,1.66,0);tg.add(dc);
+  mesh(rbox(1.2,1.1,2.4,.2),C.plate,2.2,.75,0,tg,{shininess:80});// mantelete
+  for(const s of[-1,1]){const b=mesh(CY(.26,.32,4.6,16),C.dark,4.6,.75,.6*s,tg,{shininess:100});b.rotation.z=Math.PI/2;const mz=mesh(CY(.42,.42,.6,14),C.dark,6.95,.75,.6*s,tg);mz.rotation.z=Math.PI/2;
+    for(const off of[-.18,.18])mesh(BX(.12,.5,.7),'#1a1a1a',6.95+off,.75,.6*s,tg)}
+  mesh(CY(.55,.6,.45,16),C.plate,-.9,1.85,.9,tg,{shininess:80});mesh(CY(.62,.62,.12,16),C.dark,-.9,2.1,.9,tg);// escotilha do comandante
+  mesh(CY(.04,.04,3.4,6),'#2a2f45',-1.6,3.2,-1.1,tg);const pen=mesh(BX(.03,.5,.9),'#a05cff',-1.6,4.6,-.65,tg);// antena com bandeirola
+  for(let k=0;k<10;k++){const a=k/10*6.283;mesh(SP(.09,8,6),C.gold,Math.cos(a)*2.28,.48,Math.sin(a)*2.28,tg,{shininess:120})}
+  // torretas pequenas na frente do casco
+  const sg=[];for(const s of[-1,1]){const t=new THREE.Group();t.position.set(2.2,3.55,1.55*s);tilt.add(t);mesh(SP(.55,16,12),C.plate,0,0,0,t,{shininess:90}).scale.y=.7;
+    const mg=mesh(CY(.1,.12,1.4,10),C.dark,.85,.08,0,t,{shininess:90});mg.rotation.z=Math.PI/2;sg.push(t)}
+  scene.add(g);PROT.add(tg);PROT.add(key);sg.forEach(t=>PROT.add(t));mergeGroup(tilt);PROT.delete(tg);mergeGroup(tg);PROT.add(tg);PROT.add(tilt);return{g,tilt,tg,sg,key}}
+// base do super tanque: tabuleiro gigante, muralha de blocos de letras com ameias, quatro torres roxas, bandeiras
+{const cx=B3.x,cz=B3.z,y=terrH(cx,cz),RW=16;
+  const pg=new THREE.Group();pg.position.set(cx,y,cz);scene.add(pg);
+  const board=new THREE.Mesh(geo('bboard',()=>new THREE.CylinderGeometry(11,11.4,.5,48)),[tmat('bboardt',ctex('bboard',256,256,(c,w,h)=>{for(let j=0;j<8;j++)for(let i=0;i<8;i++){c.fillStyle=(i+j)%2?'#4b3d78':'#f2e6c8';c.fillRect(i*32,j*32,32,32)}c.strokeStyle='#f2c230';c.lineWidth=10;c.beginPath();c.arc(128,128,124,0,7);c.stroke()}),{shininess:40}),mat(BOSSC.gold,{shininess:100}),mat(BOSSC.gold,{shininess:100})]);
+  board.material=[board.material[1],board.material[0],board.material[2]];board.position.y=.25;board.receiveShadow=true;pg.add(board);
+  const gates=[Math.PI,Math.PI*1.5],tw=[0,1,2,3].map(k=>Math.PI/4+k*Math.PI/2);
+  const BC=['#a05cff','#ffd23f','#3a7bd5','#ff5a4e','#5ccb3a','#ff8a3d'];let si=0;
+  for(let a=0;a<6.283;a+=4.4/RW){if(gates.some(gg=>Math.abs(Math.atan2(Math.sin(a-gg),Math.cos(a-gg)))<.32))continue;if(tw.some(t=>Math.abs(Math.atan2(Math.sin(a-t),Math.cos(a-t)))<.2))continue;
+    const x=cx+Math.cos(a)*RW,z=cz+Math.sin(a)*RW,gy=terrH(x,z)-.1,g=new THREE.Group();g.position.set(x,gy,z);g.rotation.y=-(a+Math.PI/2);scene.add(g);si++;
+    for(const lx of[-1.1,1.1])for(const ly of[1.1,3.3]){const col=BC[(si*3+(lx>0?1:0)+(ly>2?2:0))%6];mesh(blockGeo(col,2.2),blockAtlas(),lx,ly,0,g).rotation.y=(R()-.5)*.08}
+    if(si%2){const col=BC[(si+4)%6];mesh(blockGeo(col,1.5),blockAtlas(),-1.1,5.15,0,g);mesh(blockGeo(BC[(si+1)%6],1.5),blockAtlas(),1.1,5.15,0,g)}
+    mergeGroup(g);addObs({x,z,hw:2.2,hd:1.1,rot:a+Math.PI/2,top:gy+(si%2?5.9:4.4),hp:9,team:'b',g,debris:BC,dsize:.6,reward:{pc:3},name:'Muralha de blocos'})}
+  tw.forEach((a,k)=>{const x=cx+Math.cos(a)*RW,z=cz+Math.sin(a)*RW,t=towerMesh(x,z,'#a05cff',BOSSC.dark);t.g.scale.setScalar(1.35);
+    const fl=new THREE.Group();fl.position.set(0,5.4,0);t.g.add(fl);mesh(CY(.06,.06,2.4,6),'#d8c08a',0,1.2,0,fl);const f=mesh(BX(1.3,.8,.04),'#a05cff',.66,2,0,fl);
+    addObs({x,z,r:1.45,top:t.y+4.2,hp:14,team:'b',g:t.g,tg:t.tg,debris:['#a05cff',BOSSC.dark,BOSSC.gold],dsize:.55,reward:{pc:8,marble:1},name:'Torre do super tanque',bossTower:true,cd:1+k*.3})});
+  for(const gg of gates){for(const s of[-1,1]){const a=gg+s*.36,x=cx+Math.cos(a)*(RW+.2),z=cz+Math.sin(a)*(RW+.2),py=terrH(x,z);const p=new THREE.Group();p.position.set(x,py,z);scene.add(p);
+    mesh(CY(.16,.16,9,8),'#d8c08a',0,4.5,0,p);mesh(SP(.32,10,8),BOSSC.gold,0,9.1,0,p,{shininess:120});const ban=mesh(BX(.06,3.2,2.2),'#a05cff',0,7,1.15,p);const em=new THREE.Mesh(geo('bdecal2',()=>new THREE.CircleGeometry(.8,24)),new THREE.MeshBasicMaterial({map:crownTex(),transparent:true,depthWrite:false}));em.position.set(.05,7,1.15);em.rotation.y=Math.PI/2;p.add(em);mergeGroup(p)}}
+  const st=makeSuperTank();st.g.scale.setScalar(BSK);st.g.position.set(cx,y+.5,cz);BOSS.st=st;
+  const HP={facil:80,normal:120,dificil:170};
+  BOSS.o=addObs({x:cx,z:cz,c:true,r:3.7*BSK,top:y+6.5*BSK,hp:120,team:'b',g:st.g,name:'Super tanque',mobile:true,boss:true,debris:[BOSSC.hull,BOSSC.dark,BOSSC.gold,BOSSC.plate],dsize:.9,reward:{pc:40,marble:6},head:Math.PI*.75,vx:0,vz:0,y:y+.5,
+    onDestroy:()=>bossDown()});BOSS.HP=HP}
+function bossHP(){return BOSS.HP[Object.keys(DIFF).find(k=>DIFF[k]===DF)]||120}
+// núcleo do forte de almofadas: o cobertor e o mastro. Derrubar = o forte cai (só na batalha)
+function fortCore(){if(BOSS.core)return;const y=terrH(B2.x,B2.z),hp={facil:60,normal:90,dificil:130}[Object.keys(DIFF).find(k=>DIFF[k]===DF)]||90;
+  BOSS.core=addObs({x:B2.x,z:B2.z,c:true,r:4.4,top:y+6.4,hp,mhp:hp,team:'e',name:'Forte de almofadas',keep:true,fort:true,debris:['#ffffff','#e8463a','#ffd27a'],dsize:.6,reward:{pc:30,marble:4},onDestroy:()=>fortDown()})}
+function fortDown(silent){BOSS.fortDead=true;const bl=enemy.blanket,fp=enemy.flag&&enemy.flag.parent;if(bl){bl.position.y=-2.2;bl.rotation.z=.12}if(fp){fp.rotation.z=1.3;fp.position.y-=.6}
+  AI.waveT=1e9;if(silent)return;for(let k=0;k<5;k++)setTimeout(()=>boom(B2.x+rnd(-4,4),3,B2.z+rnd(-4,4),14),k*180);
+  banner('FORTE DERRUBADO!',BOSS.bossDead?'':'O computador não manda mais ondas. Falta o super tanque!','good');sfx('horn');checkWin()}
+function bossDown(silent){BOSS.bossDead=true;const wasPact=PACT;PACT=false;if(silent)return;
+  for(let k=0;k<8;k++)setTimeout(()=>{boom(B3.x+rnd(-4,4),4,B3.z+rnd(-4,4),16);debris(B3.x+rnd(-3,3),3,B3.z+rnd(-3,3),[BOSSC.hull,BOSSC.gold],.8)},k*160);vib(200);
+  banner('SUPER TANQUE DERROTADO!',wasPact&&!BOSS.fortDead?'A aliança acabou: agora é você contra o computador!':BOSS.fortDead?'':'Agora falta o forte de almofadas!','good');
+  if(wasPact&&!BOSS.fortDead){AI.waveT=Math.max(AI.waveT,40);setTimeout(()=>toast('🔴 Sem aliança: o computador volta a atacar vocês em 40 s'),2600)}checkWin()}
+function checkWin(){if(won)return;if(BOSS.fortDead&&BOSS.bossDead){won=true;setTimeout(winScreen,1800)}}
+function makePact(){const c=30,m=3;if(PACT||BOSS.bossDead||BOSS.fortDead)return;if(pcs<c||mbs<m){toast('Para a aliança faltam '+(pcs<c?(c-pcs)+' 🧩 ':'')+(mbs<m?(m-mbs)+' 🔮':''));return}
+  pcs-=c;mbs-=m;updRes();PACT=true;AI.list.forEach(o=>{if(!o.dead&&o.role==='attack'){o.wp=[{k:'boss',x:B3.x,z:B3.z,sr:7}];o.wi=0;o.route=null}});AI.waveT=Math.min(AI.waveT,25);
+  banner('ALIANÇA!','O computador agora ataca o super tanque junto com vocês','good');sfx('pling')}
+// atirar de uma arma do super tanque
+function bossShot(x,y,z,a,d,big){const rg=Math.max(2,d);shoot(x,y,z,a,rg,big?'#c08aff':'#e0c8ff','b',big?2:1);muzzle(x,y,z,a);sfx('shoot',x,z,big?1:.5);if(big){part(x,y,z,'#ffffff',Math.cos(a)*4,1,-Math.sin(a)*4,.2,0,1.8)}}
+// quem o super tanque e as torres dele veem (a base dele não sai atacando: só defende)
+function bossThreat(x,z,range){let best=null,bd=range;if(PL.dead<=0&&tank.g.visible){const d=Math.hypot(tank.x-x,tank.z-z);if(d<bd){bd=d;best={x:tank.x,z:tank.z,y:tank.y,d}}}
+  for(const o of AI.list){if(o.dead)continue;const d=Math.hypot(o.x-x,o.z-z);if(d<bd*.95){bd=d;best={x:o.x,z:o.z,y:o.y,d}}}
+  for(const o of ALLY){if(o.dead)continue;const d=Math.hypot(o.x-x,o.z-z);if(d<bd*.95){bd=d;best={x:o.x,z:o.z,y:o.y,d}}}return best}
+function updBoss(dt){const o=BOSS.o;if(!o)return;const st=BOSS.st;
+  st.key.rotation.y+=dt*(BOSS.bossDead?0:1.4);// a chave de corda gira
+  if(MODE!=='battle'||BOSS.bossDead||o.dead)return;
+  const T=bossThreat(B3.x,B3.z,30);
+  if(!BOSS.warned&&PL.dead<=0&&Math.hypot(tank.x-B3.x,tank.z-B3.z)<42){BOSS.warned=true;banner('SUPER TANQUE!','Base grande e bem defendida. Derrube as torres e a muralha primeiro','blue');sfx('horn')}
+  // anda devagar em volta do centro do tabuleiro; parado de frente quando tem alvo
+  BOSS.orbit+=dt*.12;const R=T?2.5:4,gx=B3.x+Math.cos(BOSS.orbit)*R,gz=B3.z+Math.sin(BOSS.orbit)*R;const dx=gx-o.x,dz=gz-o.z,dl=Math.hypot(dx,dz);
+  const sp=dl>.3?Math.min(1.4,dl):0;o.x+=dx/(dl||1)*sp*dt;o.z+=dz/(dl||1)*sp*dt;
+  const want=T?Math.atan2(-(T.z-o.z),T.x-o.x):(sp>.1?Math.atan2(-dz,dx):o.head);let dh=want-o.head;dh=Math.atan2(Math.sin(dh),Math.cos(dh));o.head+=clamp(dh,-.6*dt,.6*dt);
+  const gy=terrH(o.x,o.z)+.5;o.y+=(gy-o.y)*Math.min(1,dt*4);st.g.position.set(o.x,o.y,o.z);st.g.rotation.y=o.head;o.top=o.y+6*BSK;
+  // canhão duplo: vira devagar, tiro grande que tira 2 de vida
+  if(T){const a=Math.atan2(-(T.z-o.z),T.x-o.x);let d=a-o.head-st.tg.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));st.tg.rotation.y+=clamp(d,-1.2*dt,1.2*dt);
+    BOSS.cd-=dt;if(BOSS.cd<=0&&Math.abs(d)<.12&&T.d<26){BOSS.cd=DF.fire*1.15;const ta=o.head+st.tg.rotation.y,s=BOSS.alt=(BOSS.alt||1)*-1,ox=Math.cos(ta)*7.2-Math.sin(ta)*.6*s*0,mx=o.x+Math.cos(ta)*7.2*BSK+Math.sin(ta)*.6*BSK*s,mz=o.z-Math.sin(ta)*7.2*BSK+Math.cos(ta)*.6*BSK*s;
+      bossShot(mx,o.y+4.25*BSK,mz,ta+(Math.random()-.5)*.04*DF.spread,T.d-7*BSK+(Math.random()-.5)*DF.spread,true);st.tg.position.x=-.35;setTimeout(()=>{st.tg.position.x=0},140)}
+    // torretas pequenas: rápidas, alcance menor
+    st.sg.forEach((t,k)=>{const wx=o.x+(Math.cos(o.head)*2.2+Math.sin(o.head)*1.55*(k?1:-1))*BSK,wz=o.z+(-Math.sin(o.head)*2.2+Math.cos(o.head)*1.55*(k?1:-1))*BSK,dd=Math.hypot(T.x-wx,T.z-wz);
+      const a2=Math.atan2(-(T.z-wz),T.x-wx);let e=a2-o.head-t.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));t.rotation.y+=clamp(e,-3*dt,3*dt);BOSS.scd[k]-=dt;
+      if(BOSS.scd[k]<=0&&Math.abs(e)<.2&&dd<17){BOSS.scd[k]=DF.fire*.7;const ta=o.head+t.rotation.y;bossShot(wx+Math.cos(ta)*1.5*BSK,o.y+3.6*BSK,wz-Math.sin(ta)*1.5*BSK,ta+(Math.random()-.5)*.08*DF.spread,dd-1.5,false)}})}
+  else{let d=-st.tg.rotation.y;st.tg.rotation.y+=clamp(d,-.5*dt,.5*dt)}
+  // torres roxas
+  OBS.forEach(t=>{if(t.dead||!t.bossTower)return;const T2=bossThreat(t.x,t.z,16);if(!T2){t.tg.rotation.y+=dt*.4;return}const a=Math.atan2(-(T2.z-t.z),T2.x-t.x);let d=a-t.tg.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));t.tg.rotation.y+=clamp(d,-3*dt,3*dt);
+    t.cd-=dt;if(t.cd<=0&&Math.abs(d)<.15){t.cd=DF.fire*.85;bossShot(t.x+Math.cos(a)*1.5,t.top-.8,t.z-Math.sin(a)*1.5,a+(Math.random()-.5)*.06*DF.spread,T2.d-1.5,false)}});
+  // dica da aliança na 2ª onda
+  if(!BOSS.tip&&AI.waveN>=2&&!PACT){BOSS.tip=true;setTimeout(()=>toast('🤝 Dica: na janela da base dá para fazer aliança com o computador contra o super tanque'),4000)}
+  updBossBar()}
+function updBossBar(){const el=$('#bossBar');if(!el)return;const o=BOSS.o,near=MODE==='battle'&&o&&!o.dead&&Math.hypot(tank.x-B3.x,tank.z-B3.z)<48;el.hidden=!near;if(near)el.querySelector('i').style.width=Math.max(0,o.hp/o.mhp*100)+'%'}
+
 /* ================= MUNDOS SALVOS ================= */
 // O mapa é gerado sempre igual (semente fixa); um mundo salvo guarda só o que mudou: terreno, objetos quebrados, construções, base, melhorias e veículos.
 const OBS0=OBS.length,SURF0=SURF.length,DEAD0=new Set(),HP0=OBS.map(o=>o.hp);OBS.forEach((o,i)=>{if(o.dead)DEAD0.add(i)});
@@ -2188,7 +2308,7 @@ function encDiff(cur,base){const out=[];const vu=v=>{while(v>127){out.push(v&127
   return b64(Uint8Array.from(out))}
 function decDiff(str,base){const b=ub64(str),out=base.slice();let p=0,i=0;const ru=()=>{let v=0,m=1,c;do{c=b[p++];v+=(c&127)*m;m*=128}while(c&128);return v};
   while(p<b.length&&i<out.length){i+=ru();if(p>=b.length)break;const L=ru();for(let k=0;k<L;k++,i++){const z=ru();out[i]=base[i]+(z&1?-(z+1)/2:z/2)}}return out}
-function worldData(){const r={v:1,mapv:MAPV,mode:MODE,diff:Object.keys(DIFF).find(k=>DIFF[k]===DF)||'normal',allyN,pcs,mbs,lvl:base.lvl,up:{...UP},aup:ALLY.map(a=>({...a.up})),
+function worldData(){const r={v:1,mapv:MAPV,tm:{pact:PACT,fd:BOSS.fortDead,bd:BOSS.bossDead,fh:BOSS.core&&!BOSS.core.dead?+BOSS.core.hp.toFixed(1):0,bh:BOSS.o&&!BOSS.o.dead?+BOSS.o.hp.toFixed(1):0},mode:MODE,diff:Object.keys(DIFF).find(k=>DIFF[k]===DF)||'normal',allyN,pcs,mbs,lvl:base.lvl,up:{...UP},aup:ALLY.map(a=>({...a.up})),
   veh:Object.keys(VEH).filter(k=>k!=='tank'&&VEH[k].st!=='none'),tank:[+tank.x.toFixed(2),+tank.z.toFixed(2)],plHp:PL.hp,baseHp:BASEO?BASEO.hp:0,
   gh:encDiff(q16(),GH0),tyg:encDiff(TYG,TYG0),tc:encDiff(q8c(),TC0),dead:[],hp:[],sdead:[],built:[],et:[],ai:{n:AI.waveN,k:AI.kills,m:AI.money},el:startT?Math.round((performance.now()-startT)/1000):0};
   for(let i=0;i<OBS0;i++){const o=OBS[i];if(o.isBase)continue;if(o.dead&&!DEAD0.has(i))r.dead.push(i);else if(!o.dead&&o.hp!=null&&o.hp!==HP0[i]&&!o.mobile)r.hp.push([i,+o.hp.toFixed(2)])}
@@ -2219,6 +2339,8 @@ function applyWorld(r){const S={toast,banner,sfx,vib};toast=banner=sfx=vib=()=>{
     pcs=r.pcs;mbs=r.mbs;tank.x=r.tank[0];tank.z=r.tank[1];tank.vx=tank.vz=0;tank.y=ground(tank.x,tank.z).y;
     if(BASEO&&r.baseHp>0)BASEO.hp=r.baseHp;
     if(MODE==='battle'){AI.waveN=r.ai.n;AI.kills=r.ai.k;AI.money=r.ai.m;AI.waveT=Math.max(AI.waveT,45);(r.et||[]).forEach(([x,z])=>buildEnemyTower(x,z))}
+    if(r.tm){PACT=!!r.tm.pact;if(r.tm.bd||(BOSS.o&&BOSS.o.dead)){if(BOSS.o&&!BOSS.o.dead){BOSS.o.dead=true;scene.remove(BOSS.o.g)}bossDown(true)}else if(r.tm.bh&&BOSS.o)BOSS.o.hp=r.tm.bh;
+      if(BOSS.core){if(r.tm.fd){BOSS.core.dead=true;fortDown(true)}else if(r.tm.fh)BOSS.core.hp=r.tm.fh}}
     startT=performance.now()-(r.el||0)*1000}
   finally{LOADW=false;toast=S.toast;banner=S.banner;sfx=S.sfx;vib=S.vib}
   updRes();updBase();if(MODE==='battle')updHP();if(ALLY.length)updAllyC()}
@@ -2238,7 +2360,7 @@ function worldsHTML(){const L=worldList();if(!L.length)return'<p class="small">A
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1A0E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>').join('')+'</div>'}
 function saveHTML(){const nm=WORLD&&WORLD.id!=='auto'?WORLD.name:'Meu mundo '+(worldList().filter(w=>w.id!=='auto').length+1);
   return'<p class="small">Dê um nome para o seu mundo. Depois é só abrir em <b>Meus mundos</b>, na tela de início.</p><div class="wsave"><input id="wname" maxlength="24" value="'+esc(nm)+'" aria-label="Nome do mundo"><button class="pill go" id="wsaveB">Salvar</button></div>'}
-window.__dbg={W,D,B3,TREE,wetD,GHO,tcol,VW,RS,openBase,toyTub,validate,damage,w2s(x,z){const V2=new THREE.Vector3(x,ground(x,z).y,z).project(camera);return[(V2.x+1)/2*SW,(1-V2.y)/2*SH]},VEH,DIG,get TRUCK(){return TRUCK},get GAR(){return GAR},drive,buildVeh,digAction,dumpAction,moundAt,openGar,closeGar,garageLost,vehScan,get vehNear(){return vehNear},tryPlace,setPiece(p){piece=p},levelUp,base,addPcs(n,m){pcs+=n;mbs+=m;updRes()},AC:()=>AC,MASTER:()=>MASTER,SFXD,sfx,MUS,IB,setCam(lv,yaw){camLv=lv;zoomT=CAML[lv][0];camYaw=camYawT=yaw},crossOpen,isDeep,bridgeSpot,enemyBridge,sendWave,destroySurf,GH,get TYG(){return TYG},CROSS,obsHit,obsPush,canBe,get PLs(){return PL},hullPush,B1,B2,set camLv(v){camLv=v;zoomT=CAML[v][0]},damage,obsHit,ALLY,BUBBLE,get camYaw(){return camYaw},set camYawT(v){camYawT=v},set zoomT(v){zoomT=v},UP,spawnAlly,buildEnemyTower,MSPOTS,PICK,ANT,SOLD,shoot,crater,mergeInfo,get QUAL(){return QUAL},renderer,scene,NAV,field,fieldDir,fval,enemyTarget,ground,terrH,AI,PL,get MODE(){return MODE},VAC,CAT,applyTOD,cellType,tank,keys,get pcs(){return pcs},set pcs(v){pcs=v;updRes()},get mbs(){return mbs},set mbs(v){mbs=v;updRes()},toggleBuild,tryPlace,pick,camera,PTS,OBS,SURF,ground,selPiece:p=>{piece=p;refreshPal()},levelUp,get won(){return won},get building(){return building}};
+window.__dbg={navBuild,field,NAV,AI,B1,PL,BOSS,makePact,hostile,get PACT(){return PACT},W,D,B3,TREE,wetD,GHO,tcol,VW,RS,openBase,toyTub,validate,damage,w2s(x,z){const V2=new THREE.Vector3(x,ground(x,z).y,z).project(camera);return[(V2.x+1)/2*SW,(1-V2.y)/2*SH]},VEH,DIG,get TRUCK(){return TRUCK},get GAR(){return GAR},drive,buildVeh,digAction,dumpAction,moundAt,openGar,closeGar,garageLost,vehScan,get vehNear(){return vehNear},tryPlace,setPiece(p){piece=p},levelUp,base,addPcs(n,m){pcs+=n;mbs+=m;updRes()},AC:()=>AC,MASTER:()=>MASTER,SFXD,sfx,MUS,IB,setCam(lv,yaw){camLv=lv;zoomT=CAML[lv][0];camYaw=camYawT=yaw},crossOpen,isDeep,bridgeSpot,enemyBridge,sendWave,destroySurf,GH,get TYG(){return TYG},CROSS,obsHit,obsPush,canBe,get PLs(){return PL},hullPush,B1,B2,set camLv(v){camLv=v;zoomT=CAML[v][0]},damage,obsHit,ALLY,BUBBLE,get camYaw(){return camYaw},set camYawT(v){camYawT=v},set zoomT(v){zoomT=v},UP,spawnAlly,buildEnemyTower,MSPOTS,PICK,ANT,SOLD,shoot,crater,mergeInfo,get QUAL(){return QUAL},renderer,scene,NAV,field,fieldDir,fval,enemyTarget,ground,terrH,AI,PL,get MODE(){return MODE},VAC,CAT,applyTOD,cellType,tank,keys,get pcs(){return pcs},set pcs(v){pcs=v;updRes()},get mbs(){return mbs},set mbs(v){mbs=v;updRes()},toggleBuild,tryPlace,pick,camera,PTS,OBS,SURF,ground,selPiece:p=>{piece=p;refreshPal()},levelUp,get won(){return won},get building(){return building}};
 {let id=null;try{id=sessionStorage.getItem('tq_load');sessionStorage.removeItem('tq_load')}catch(e){}
  if(id){let r=null;try{r=JSON.parse(localStorage.getItem('tq_w_'+id))}catch(e){}
   if(r&&r.mapv!==MAPV){r=null;setTimeout(()=>toast('Esse mundo foi feito no quintal antigo (menor) e não abre mais no quintal novo'),800)}
@@ -2247,7 +2369,7 @@ window.__dbg={W,D,B3,TREE,wetD,GHO,tcol,VW,RS,openBase,toyTub,validate,damage,w2
 </script>
 <div id="upd" hidden style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:99;background:#4DB52E;color:#fff;border:3px solid #2B1A0E;border-radius:16px;box-shadow:0 4px 0 #2B1A0E;padding:8px 16px;font:800 15px 'Baloo 2',system-ui,sans-serif;cursor:pointer">Versão nova do jogo! Toque para atualizar</div>
 <script>
-(()=>{const BUILD='20261216-000322';
+(()=>{const BUILD='20261216-001429';
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  const b=document.getElementById('upd');b.onclick=()=>location.reload();
  async function check(){try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD)b.hidden=false}catch(e){}}
