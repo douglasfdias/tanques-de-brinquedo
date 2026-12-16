@@ -337,6 +337,7 @@ for(let j=0;j<=D;j++)for(let i=0;i<=W;i++){
   if(dp<POND.r){const t=dp/POND.r;h=Math.min(h,-1.3+1.2*t*t);if(dp<2.6)h=lerp(.6,-1.2,ss(1.6,2.6,dp))}
   for(const p of PUDDLES){const d=Math.hypot(x-p[0],z-p[1]);if(d<p[2]+1.5)h=Math.min(h,lerp(-.38,h,ss(p[2]*.6,p[2]+1.5,d)))}
   GH[gi(i,j)]=h}
+const GHO=GH.slice();// alturas do quintal novo: água onde antes era seco é água de buraco (barrenta)
 function terrH(x,z){x=clamp(x,0,W-.001);z=clamp(z,0,D-.001);const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j;
   const a=GH[gi(i,j)],b=GH[gi(i+1,j)],c=GH[gi(i,j+1)],d=GH[gi(i+1,j+1)];return a+(b-a)*fx+(c-a)*fz+(a-b-c+d)*fx*fz}
 /* tipos de chão */
@@ -417,23 +418,27 @@ water.rotation.x=-Math.PI/2;water.position.set(W/2,0,D/2);scene.add(water);
 // profundidade por ponto do quintal (0 = seco, 255 = fundo do rio). A água fica clara e transparente no raso e azul-escura no fundo, com espuma na beirada
 const DEPW=W+1,DEPD=D+1,DEPA=new Uint8Array(DEPW*DEPD*4),depTex=new THREE.DataTexture(DEPA,DEPW,DEPD,THREE.RGBAFormat);
 depTex.magFilter=depTex.minFilter=THREE.LinearFilter;depTex.wrapS=depTex.wrapT=THREE.ClampToEdgeWrapping;depTex.generateMipmaps=false;
-function depthPaint(i0,j0,i1,j1){i0=Math.max(0,i0);j0=Math.max(0,j0);i1=Math.min(W,i1);j1=Math.min(D,j1);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const h=GH[gi(i,j)],k=(j*DEPW+i)*4;DEPA[k]=h>=0?0:Math.min(255,Math.round(-h/1.3*255));DEPA[k+3]=255}depTex.needsUpdate=true}
+function depthPaint(i0,j0,i1,j1){i0=Math.max(0,i0);j0=Math.max(0,j0);i1=Math.min(W,i1);j1=Math.min(D,j1);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const g=gi(i,j),h=GH[g],k=(j*DEPW+i)*4;DEPA[k]=h>=0?0:Math.min(255,Math.round(-h/1.3*255));DEPA[k+1]=h<0&&GHO[g]>-.02?255:0;DEPA[k+3]=255}depTex.needsUpdate=true}
 water.material.onBeforeCompile=sh=>{sh.uniforms.depT={value:depTex};
   sh.vertexShader='varying vec2 vWxz;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvWxz=(modelMatrix*vec4(transformed,1.)).xz;');
   sh.fragmentShader='uniform sampler2D depT;varying vec2 vWxz;\n'+sh.fragmentShader.replace('#include <color_fragment>',
-   '#include <color_fragment>\nfloat dp=texture2D(depT,(vWxz+.5)/vec2('+DEPW+'.,'+DEPD+'.)).r;float deep=smoothstep(.34,.52,dp);\n'+
+   '#include <color_fragment>\nvec4 dq=texture2D(depT,(vWxz+.5)/vec2('+DEPW+'.,'+DEPD+'.));float dp=dq.r;float mud=dq.g;float deep=smoothstep(.34,.52,dp);\n'+
    'vec3 shallowC=diffuse*vec3(.95,1.12,1.08)+vec3(.12,.16,.1);vec3 deepC=vec3(.12,.4,.78);\n'+
    'diffuseColor.rgb=mix(shallowC,deepC,deep);diffuseColor.a=mix(.42,.9,smoothstep(.02,.5,dp));\n'+
-   'float foam=(1.-smoothstep(.0,.07,dp))*step(.003,dp);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),foam*.75);diffuseColor.a=max(diffuseColor.a,foam*.85);')};
+   'diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.58,.43,.26),vec3(.38,.27,.15),deep),mud*.9);diffuseColor.a=mix(diffuseColor.a,mix(.72,.95,smoothstep(.0,.3,dp)),mud);\n'+
+   'float foam=(1.-smoothstep(.0,.07,dp))*step(.003,dp);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(1.),vec3(.86,.76,.58),mud),foam*.75);diffuseColor.a=max(diffuseColor.a,foam*.85);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=mix(vec3(1.),vec3(.42,.3,.2),mud);')};
 // terreno
 const TCOL={0:'#62b83c',1:'#4fa32f',2:'#a8784a',3:'#ead49c',4:'#6b4a2a',5:'#b9a070',6:'#5a7f8a'};
 const RS=2,VW=W*RS+1;const _TC={};const tc=h=>_TC[h]||(_TC[h]=new THREE.Color(h));
+// distância até a água original mais perto (para pintar a terra molhada das margens)
+function wetD(x,z){const i0=Math.round(x),j0=Math.round(z);let m=9;for(let dj=-3;dj<=3;dj++)for(let di=-3;di<=3;di++){const i=i0+di,j=j0+dj;if(i<0||j<0||i>W||j>D)continue;if(GHO[gi(i,j)]<0){const d=Math.hypot(i-x,j-z);if(d<m)m=d}}return m}
 function softColor(x,z,C){const h=terrH(x,z);C.copy(tc('#62b83c'));if(fbm(x*.15+9,z*.15)>.62)C.lerp(tc('#78c446'),.6);
   const tl=fbm(x*.07+40,z*.07+3),far=Math.min(ss(13,16,Math.hypot(x-B1.x,z-B1.z)),ss(13,16,Math.hypot(x-B2.x,z-B2.z)));C.lerp(tc('#4fa32f'),ss(.54,.66,tl)*far);
   const dm=Math.hypot(x-106,z-47);C.lerp(tc('#6b4a2a'),ss(.36,.54,fbm(x*.18+20,z*.18+40))*(1-ss(8.5,12,dm)));
   C.lerp(tc('#a8784a'),1-ss(1.2,2.3,pathD(x,z)));
   const sb=Math.min(ss(-.4,.4,x-SANDBOX.x0),ss(-.4,.4,SANDBOX.x1-x),ss(-.4,.4,z-SANDBOX.z0),ss(-.4,.4,SANDBOX.z1-z));C.lerp(tc('#ead49c'),sb);
-  C.lerp(tc('#cdb27a'),(1-ss(-.12,.08,h))*.85);C.lerp(tc('#24465a'),1-ss(-.8,-.45,h));
+  {const wd=wetD(x,z);if(wd<4.5){const v=.8+.2*fbm(x*.6+5,z*.6+11);C.lerp(tc('#5a4330'),(1-ss(.8,4.2,wd))*.92*v);C.lerp(tc('#3b2b1d'),(1-ss(-.05,.4,h))*.85)}}
+  C.lerp(tc('#24465a'),1-ss(-.8,-.45,h));
   C.lerp(tc('#5a3d26'),ss(112,116,z)*(.7+.3*fbm(x*.3,z*.3)));C.lerp(tc('#3f7f2a'),(1-ss(8,30,Math.hypot(x-156,z-12)))*.55);
   C.multiplyScalar(.92+fbm(x*.4,z*.4)*.16);{const L=C.r*.3+C.g*.59+C.b*.11;C.r+=(L-C.r)*.18;C.g+=(L-C.g)*.18;C.b+=(L-C.b)*.18}}
 const TG=new THREE.PlaneGeometry(W,D,W*RS,D*RS);TG.rotateX(-Math.PI/2);TG.translate(W/2,0,D/2);
@@ -458,11 +463,12 @@ mesh(BX(W,6,D),'#6b4a2a',W/2,-3.4,D/2);
   const out=(x,z,w,d)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),gm);m.receiveShadow=true;m.rotation.x=-Math.PI/2;m.position.set(x,2.15,z);scene.add(m)};out(-150,60,300,600);out(W+150,60,300,600);out(W/2,D+150,W+2,300)}
 
 // grama alta e tufos
-let TALLIM=null,TALLD=null;const TCELL={};
+let TALLIM=null,TALLD=null;const TCELL={},GCELL={};
 {const tall=[],short=[];for(let j=0;j<D;j++)for(let i=0;i<W;i++){const t=TYG[j*W+i];if(t===T.TALL){tall.push([i+R(),j+R()],[i+R(),j+R()],[i+R(),j+R()])}else if(t===T.GRASS&&R()<.14)short.push([i+R(),j+R()])}
   const mk=(list,h,r,cols)=>{list.forEach(p=>{p[2]=(R()-.5)*.5;p[3]=R()*3;p[4]=(R()-.5)*.5;p[5]=.7+R()*.7});const g=new THREE.ConeGeometry(r,h,3);g.translate(0,h/2,0);{const P=g.attributes.position,cc=new Float32Array(P.count*3);for(let i=0;i<P.count;i++){const t=P.getY(i)/h,v=.5+.62*t;cc.set([v,v*1.02,v*.92],i*3)}g.setAttribute('color',new THREE.BufferAttribute(cc,3))}const im=new THREE.InstancedMesh(g,new THREE.MeshPhongMaterial({vertexColors:true,shininess:18,specular:0x223311}),list.length);im.receiveShadow=true;const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler();
     list.forEach(([x,z,a,b,c,sc],n)=>{E.set(a,b,c);Q.setFromEuler(E);M.compose(new THREE.Vector3(x,terrH(x,z)-.05,z),Q,new THREE.Vector3(1,sc,1));im.setMatrixAt(n,M);C.set(cols[(R()*cols.length)|0]);im.setColorAt(n,C)});scene.add(im);return im};
-  TALLIM=mk(tall,1.9,.11,['#46913a','#4f9e40','#5aab47','#3e8431']);TALLD=tall;tall.forEach((p,n)=>{const k=(p[1]|0)*W+(p[0]|0);(TCELL[k]||(TCELL[k]=[])).push(n)});mk(short,.8,.07,['#4f9e40','#46913a'])}
+  TALLIM=mk(tall,1.9,.11,['#46913a','#4f9e40','#5aab47','#3e8431']);TALLD=tall;tall.forEach((p,n)=>{const k=(p[1]|0)*W+(p[0]|0);(TCELL[k]||(TCELL[k]=[])).push(n);(GCELL[k]||(GCELL[k]=[])).push([TALLIM,n,p])});
+  const sim=mk(short,.8,.07,['#4f9e40','#46913a']);short.forEach((p,n)=>{const k=(p[1]|0)*W+(p[0]|0);(GCELL[k]||(GCELL[k]=[])).push([sim,n,p])})}
 
 /* ================= SUPERFÍCIES E OBSTÁCULOS ================= */
 const SURF=[],OBS=[];let normDirty=false,surfDirty=false;
@@ -1512,12 +1518,24 @@ function crater(x,z,r,dep,col){markDirty(x-r-1,z-r-1,x+r+1,z+r+1);const i0=Math.
     const t=(1-(d/r)**2)*(col?.8:.45);tcol[k*3]=lerp(tcol[k*3],tc.r,t);tcol[k*3+1]=lerp(tcol[k*3+1],tc.g,t);tcol[k*3+2]=lerp(tcol[k*3+2],tc.b,t)}
   for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){if(i>=W||j>=D||Math.hypot(i+.5-x,j+.5-z)>r)continue;const k=j*W+i,h=terrH(i+.5,j+.5);
     if(h<DEEP_H){if(TYG[k]!==T.DEEP){TYG[k]=T.DEEP;mmPix(i,j);NAV.dirty=true}}else if(h<0){if(TYG[k]!==T.SHALLOW){TYG[k]=T.SHALLOW;mmPix(i,j)}}else if(col==='#5a3c22'){TYG[k]=T.MUD;mmPix(i,j)}}
-  if(!col)paintTerr(x,z,r*.55,'#241c16',.9,true);waterTint(x,z,r+.5);normDirty=true;surfDirty=true;mow(x,z,r);antsCrater(x,z,r);sinkCheck(x,z,r+.5)}
+  if(!col)paintTerr(x,z,r*.55,'#241c16',.9,true);waterTint(x,z,r+.5);normDirty=true;surfDirty=true;drownGrass(x,z,r+.6);mow(x,z,r);antsCrater(x,z,r);sinkCheck(x,z,r+.5)}
+// chão que vira água: a grama some e sobram folhinhas e pedacinhos de grama boiando
+const FLOAT=[],FLG=new THREE.BoxGeometry(.5,.025,.09),FLL=new THREE.CircleGeometry(.2,7);FLL.rotateX(-Math.PI/2);FLL.scale(1,1,.62);
+const FLM=[mat('#5aa340'),mat('#79b04a'),mat('#a8b45a'),mat('#6e8f32')];
+function drownGrass(x,z,r){const ch=new Set();
+  for(let j=Math.floor(z-r);j<=z+r;j++)for(let i=Math.floor(x-r);i<=x+r;i++){if(i<0||j<0||i>=W||j>=D)continue;const k=j*W+i,L=GCELL[k];if(!L||terrH(i+.5,j+.5)>-.02)continue;
+    L.forEach(([im,n,p])=>{if(p[7])return;p[7]=p[6]=1;_M.makeScale(0,0,0);im.setMatrixAt(n,_M);ch.add(im);if(Math.random()<.45)floater(p[0],p[1])});delete GCELL[k];delete TCELL[k]}
+  ch.forEach(im=>im.instanceMatrix.needsUpdate=true)}
+function floater(x,z){if(FLOAT.length>=60){const o=FLOAT.shift();scene.remove(o.m)}const leaf=Math.random()<.25,m=new THREE.Mesh(leaf?FLL:FLG,FLM[(Math.random()*FLM.length)|0]);
+  m.rotation.y=Math.random()*6.28;m.position.set(x,.03,z);scene.add(m);FLOAT.push({m,x,z,t:0,life:rnd(22,34),vx:rnd(-.12,.12),vz:rnd(-.12,.12),ph:Math.random()*6,spin:rnd(-.4,.4)})}
+function updFloat(dt){for(let n=FLOAT.length-1;n>=0;n--){const f=FLOAT[n];f.t+=dt;const nx=f.x+f.vx*dt,nz=f.z+f.vz*dt;if(terrH(nx,nz)<-.08){f.x=nx;f.z=nz}else{f.vx*=-.6;f.vz*=-.6}
+  const s=f.t>f.life-3?(f.life-f.t)/3:1;f.m.position.set(f.x,.03+Math.sin(f.t*2+f.ph)*.025-(1-s)*.15,f.z);f.m.rotation.y+=f.spin*dt;f.m.rotation.z=Math.sin(f.t*1.7+f.ph)*.08;
+  if(f.t>=f.life){scene.remove(f.m);FLOAT.splice(n,1)}}}
 // o fundo debaixo d'água: areia clara no raso, escuro no fundo
-const _wS=new THREE.Color('#cdb27a'),_wD=new THREE.Color('#24465a');
+const _wS=new THREE.Color('#cdb27a'),_wD=new THREE.Color('#24465a'),_mS=new THREE.Color('#6a4a2c'),_mD=new THREE.Color('#3a2716');
 function waterTint(x,z,r){const i0=Math.max(0,Math.floor((x-r)*RS)),i1=Math.min(W*RS,Math.ceil((x+r)*RS)),j0=Math.max(0,Math.floor((z-r)*RS)),j1=Math.min(D*RS,Math.ceil((z+r)*RS));
-  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const h=terrH(i/RS,j/RS);if(h>.08)continue;const k=(j*VW+i)*3,a=(1-ss(-.12,.08,h))*.8,b=1-ss(-.8,-.45,h);
-    tcol[k]=lerp(lerp(tcol[k],_wS.r,a),_wD.r,b);tcol[k+1]=lerp(lerp(tcol[k+1],_wS.g,a),_wD.g,b);tcol[k+2]=lerp(lerp(tcol[k+2],_wS.b,a),_wD.b,b)}markDirty(x-r,z-r,x+r,z+r)}
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const h=terrH(i/RS,j/RS);if(h>.08)continue;const k=(j*VW+i)*3,a=(1-ss(-.12,.08,h))*.8,b=1-ss(-.8,-.45,h),dry=GHO[gi(Math.round(i/RS),Math.round(j/RS))]>-.02,S=dry?_mS:_wS,Dd=dry?_mD:_wD;
+    tcol[k]=lerp(lerp(tcol[k],S.r,a),Dd.r,b);tcol[k+1]=lerp(lerp(tcol[k+1],S.g,a),Dd.g,b);tcol[k+2]=lerp(lerp(tcol[k+2],S.b,a),Dd.b,b)}markDirty(x-r,z-r,x+r,z+r)}
 function damageSurf(s,d){if(s.dead||!s.hp||!d)return;s.hp-=d;sfx('hit',s.cx,s.cz);for(let q=0;q<3;q++)part(s.cx+rnd(-.5,.5),s.y1,s.cz+rnd(-.5,.5),q%2?'#fbf6ea':s.col,rnd(-2,2),rnd(1,3),rnd(-2,2),.5,8);
   if(s.hp<=0)destroySurf(s)}
 function destroySurf(s){if(s.dead)return;s.dead=true;NAV.dirty=true;scene.remove(s.g);disposeObj(s.g);const y=Math.max(s.y0,s.y1);boom(s.cx,y,s.cz,10);if(s.kind!==T.BRIDGE)scorch(s.cx,s.cz,Math.min(s.hl,s.hw)+1);
@@ -2055,7 +2073,7 @@ function frame(now){if(cap30&&now-lastDraw<30){requestAnimationFrame(frame);retu
   base.flag.rotation.y=Math.sin(t*3)*.3;enemy.flag.rotation.y=Math.sin(t*3+1)*.3;
   PICK.forEach(p=>{if(p.got)return;p.g.position.set(p.x,p.base+Math.sin(t*3+p.x)*.12,p.z);p.g.rotation.y+=dt*1.8});
   for(const p of pool){if(p.life<=0)continue;p.life-=dt;if(p.life<=0){p.m.visible=false;continue}p.vy-=p.g*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;const u=p.life/p.max;p.m.material.opacity=p.grow?Math.min(1,u*1.6)*.75:u;p.m.scale.setScalar(p.grow?p.s*(1.5-u):p.s*(.5+u*.7))}
-  updFX(dt);if(!paused){updMarbles(dt);updLeaves(dt)}if(BUBBLE.visible){BUBBLE.flash=Math.max(0,BUBBLE.flash-dt*2);BUBBLE.material.opacity=.42+BUBBLE.flash*.45;BUBBLE.material.emissiveIntensity=.5+BUBBLE.flash;BUBBLE.material.map.offset.x=(t*.02)%1;BUBBLE.rotation.y=t*.05}
+  updFX(dt);if(!paused){updMarbles(dt);updLeaves(dt);updFloat(dt)}if(BUBBLE.visible){BUBBLE.flash=Math.max(0,BUBBLE.flash-dt*2);BUBBLE.material.opacity=.42+BUBBLE.flash*.45;BUBBLE.material.emissiveIntensity=.5+BUBBLE.flash;BUBBLE.material.map.offset.x=(t*.02)%1;BUBBLE.rotation.y=t*.05}
   for(let n=DEB.length-1;n>=0;n--){const d=DEB[n];d.age+=dt;if(d.age>5){const k=Math.max(0,1-(d.age-5)/1.6);d.m.scale.set(d.sx*k,d.sy*k,d.sz*k);d.m.position.y-=dt*.15;if(k<=0){scene.remove(d.m);DEB.splice(n,1);continue}}}
   for(const d of DEB){if(d.rest)continue;d.vy-=14*dt;d.m.position.x+=d.vx*dt;d.m.position.y+=d.vy*dt;d.m.position.z+=d.vz*dt;d.m.rotation.x+=d.rx*dt;d.m.rotation.z+=d.rz*dt;
     const gy=Math.max(ground(d.m.position.x,d.m.position.z).y,-.6)+d.h;if(d.m.position.y<gy){d.m.position.y=gy;d.vy*=-.3;d.vx*=.6;d.vz*=.6;d.rx*=.5;d.rz*=.5;if(Math.abs(d.vy)<1.2&&Math.hypot(d.vx,d.vz)<.6){d.rest=true;d.m.rotation.x=Math.round(d.m.rotation.x/1.5708)*1.5708;d.m.rotation.z=Math.round(d.m.rotation.z/1.5708)*1.5708}}}
@@ -2143,7 +2161,7 @@ function worldsHTML(){const L=worldList();if(!L.length)return'<p class="small">A
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1A0E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>').join('')+'</div>'}
 function saveHTML(){const nm=WORLD&&WORLD.id!=='auto'?WORLD.name:'Meu mundo '+(worldList().filter(w=>w.id!=='auto').length+1);
   return'<p class="small">Dê um nome para o seu mundo. Depois é só abrir em <b>Meus mundos</b>, na tela de início.</p><div class="wsave"><input id="wname" maxlength="24" value="'+esc(nm)+'" aria-label="Nome do mundo"><button class="pill go" id="wsaveB">Salvar</button></div>'}
-window.__dbg={openBase,toyTub,validate,damage,w2s(x,z){const V2=new THREE.Vector3(x,ground(x,z).y,z).project(camera);return[(V2.x+1)/2*SW,(1-V2.y)/2*SH]},VEH,DIG,get TRUCK(){return TRUCK},get GAR(){return GAR},drive,buildVeh,digAction,dumpAction,moundAt,openGar,closeGar,garageLost,vehScan,get vehNear(){return vehNear},tryPlace,setPiece(p){piece=p},levelUp,base,addPcs(n,m){pcs+=n;mbs+=m;updRes()},AC:()=>AC,MASTER:()=>MASTER,SFXD,sfx,MUS,IB,setCam(lv,yaw){camLv=lv;zoomT=CAML[lv][0];camYaw=camYawT=yaw},crossOpen,isDeep,bridgeSpot,enemyBridge,sendWave,destroySurf,GH,get TYG(){return TYG},CROSS,obsHit,obsPush,canBe,get PLs(){return PL},hullPush,B1,B2,set camLv(v){camLv=v;zoomT=CAML[v][0]},damage,obsHit,ALLY,BUBBLE,get camYaw(){return camYaw},set camYawT(v){camYawT=v},set zoomT(v){zoomT=v},UP,spawnAlly,buildEnemyTower,MSPOTS,PICK,ANT,SOLD,shoot,crater,mergeInfo,get QUAL(){return QUAL},renderer,scene,NAV,field,fieldDir,fval,enemyTarget,ground,terrH,AI,PL,get MODE(){return MODE},VAC,CAT,applyTOD,cellType,tank,keys,get pcs(){return pcs},set pcs(v){pcs=v;updRes()},get mbs(){return mbs},set mbs(v){mbs=v;updRes()},toggleBuild,tryPlace,pick,camera,PTS,OBS,SURF,ground,selPiece:p=>{piece=p;refreshPal()},levelUp,get won(){return won},get building(){return building}};
+window.__dbg={wetD,GHO,tcol,VW,RS,openBase,toyTub,validate,damage,w2s(x,z){const V2=new THREE.Vector3(x,ground(x,z).y,z).project(camera);return[(V2.x+1)/2*SW,(1-V2.y)/2*SH]},VEH,DIG,get TRUCK(){return TRUCK},get GAR(){return GAR},drive,buildVeh,digAction,dumpAction,moundAt,openGar,closeGar,garageLost,vehScan,get vehNear(){return vehNear},tryPlace,setPiece(p){piece=p},levelUp,base,addPcs(n,m){pcs+=n;mbs+=m;updRes()},AC:()=>AC,MASTER:()=>MASTER,SFXD,sfx,MUS,IB,setCam(lv,yaw){camLv=lv;zoomT=CAML[lv][0];camYaw=camYawT=yaw},crossOpen,isDeep,bridgeSpot,enemyBridge,sendWave,destroySurf,GH,get TYG(){return TYG},CROSS,obsHit,obsPush,canBe,get PLs(){return PL},hullPush,B1,B2,set camLv(v){camLv=v;zoomT=CAML[v][0]},damage,obsHit,ALLY,BUBBLE,get camYaw(){return camYaw},set camYawT(v){camYawT=v},set zoomT(v){zoomT=v},UP,spawnAlly,buildEnemyTower,MSPOTS,PICK,ANT,SOLD,shoot,crater,mergeInfo,get QUAL(){return QUAL},renderer,scene,NAV,field,fieldDir,fval,enemyTarget,ground,terrH,AI,PL,get MODE(){return MODE},VAC,CAT,applyTOD,cellType,tank,keys,get pcs(){return pcs},set pcs(v){pcs=v;updRes()},get mbs(){return mbs},set mbs(v){mbs=v;updRes()},toggleBuild,tryPlace,pick,camera,PTS,OBS,SURF,ground,selPiece:p=>{piece=p;refreshPal()},levelUp,get won(){return won},get building(){return building}};
 {let id=null;try{id=sessionStorage.getItem('tq_load');sessionStorage.removeItem('tq_load')}catch(e){}
  if(id){let r=null;try{r=JSON.parse(localStorage.getItem('tq_w_'+id))}catch(e){}
   if(r){DF=DIFF[r.diff]||DIFF.normal;allyN=r.allyN|0;startGame(r.mode==='battle'?'battle':'explore');applyWorld(r);WORLD={id,name:r.name||'Último jogo'};setTimeout(()=>banner(WORLD.name.toUpperCase(),'Mundo carregado. Bom jogo!','good'),1600)}}}
@@ -2151,7 +2169,7 @@ window.__dbg={openBase,toyTub,validate,damage,w2s(x,z){const V2=new THREE.Vector
 </script>
 <div id="upd" hidden style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:99;background:#4DB52E;color:#fff;border:3px solid #2B1A0E;border-radius:16px;box-shadow:0 4px 0 #2B1A0E;padding:8px 16px;font:800 15px 'Baloo 2',system-ui,sans-serif;cursor:pointer">Versão nova do jogo! Toque para atualizar</div>
 <script>
-(()=>{const BUILD='20261215-194617';
+(()=>{const BUILD='20261215-234610';
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  const b=document.getElementById('upd');b.onclick=()=>location.reload();
  async function check(){try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD)b.hidden=false}catch(e){}}
