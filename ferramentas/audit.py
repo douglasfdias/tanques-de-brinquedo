@@ -3,7 +3,13 @@ import sys, time
 from playwright.sync_api import sync_playwright
 THREE=open('/home/claude/game/three.min.js').read()
 html,out=sys.argv[1],sys.argv[2]
-regions=[('full',0,0,160,120,8),('tree',100,0,160,45,20),('house',30,0,140,22,12),('mid',60,60,150,115,12),('west',0,40,70,115,12)]
+regions=[]
+if len(sys.argv)>3:
+    a=sys.argv[3:]
+    for i in range(0,len(a),6):regions.append((a[i],float(a[i+1]),float(a[i+2]),float(a[i+3]),float(a[i+4]),float(a[i+5])))
+else:
+    for j in range(3):
+        for i in range(3):regions.append((f't{j}{i}',i*75-1,j*56-1,i*75+76,j*56+57,13))
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=swiftshader','--enable-unsafe-swiftshader'])
     pg=b.new_page(viewport={'width':1600,'height':1200})

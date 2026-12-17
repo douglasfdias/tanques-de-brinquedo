@@ -12,7 +12,12 @@ Preparação (num ambiente novo):
 | `soak.py arquivo minutos battle|explore 0|1` | Simulação acelerada (relógio falso): memória, geometrias, shaders, quadros acima de 50/300 ms, distância ajudante×jogador. `show.py` resume a saída. |
 | `prof.py` | Perfil de CPU dos primeiros minutos de batalha. |
 | `drivetest.py` | Dirige o tanque contra cada objeto e mede quanto o casco entra (colisões). |
-| `audit.py` | Vista de cima com os colisores desenhados em vermelho. |
+| `audit.py arquivo saida [nome x0 z0 x1 z1 px]...` | Vista de cima com os colisores desenhados em vermelho (sem regiões: 9 pedaços do quintal). |
+| `drive2.py` | Dirige contra os obstáculos de 8 direções e mede quanto o casco **visível** (caixa) entra. |
+| `groundtest.py` | 150 lugares com relevo e crateras: quanto o casco entra na terra ou fica no ar. |
+| `aitest.py` | Batalha: tanques do computador e ajudantes contra obstáculos, uns contra os outros e contra o jogador. |
+| `dogtest.py` | Cachorro andando por cima do tanque: patas não atravessam. |
+| `rayaudit.py`, `booktest.py` | Raios comparando forma de colisão × malha; tanque contra livros altos. |
 | `watertest.py`, `watershot.py` | Poças, cortar passagem, afundar, ponte do computador; capturas da água. |
 | `vehtest.py` | Fluxo completo: garagem → retroescavadeira → cavar/despejar → caminhão → garagem destruída → entrar no veículo parado. |
 | `uishot.py arquivo saida [L A]` | Capturas da interface (início, ajustes, batalha, onda, construção, pausa, oficina). Testar 844×340 e 667×320. |
