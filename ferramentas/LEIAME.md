@@ -34,3 +34,7 @@ Preparação (num ambiente novo):
 | `look.py`, `camshot.py` | Capturas de lugares do quintal; `camshot.py` aceita um JS para rodar antes (ex.: subir a base). |
 
 `patch*.py`, `hud.html`, `audio.js`, `veh.js`, `icons.js`, `zzfxg.js`: as mudanças aplicadas em 14–15/12, guardadas como registro (o jogo atual já as contém).
+
+## Exército (etapa 4)
+- `armytest.py <html> [saida]`: constrói quartel e fábrica, treina, testa Seguir, Defender aqui, Atacar ali, Recuar, uma briga com 3 tanques inimigos, colisões entre as unidades e a devolução da fila quando o quartel cai.
+- `armyui.py <html> [saida] [L A]`: faz tudo pela tela (paleta, tocar no chão, botão Exército, mira) em 667×320.
