@@ -38,3 +38,6 @@ Preparação (num ambiente novo):
 ## Exército (etapa 4)
 - `armytest.py <html> [saida]`: constrói quartel e fábrica, treina, testa Seguir, Defender aqui, Atacar ali, Recuar, uma briga com 3 tanques inimigos, colisões entre as unidades e a devolução da fila quando o quartel cai.
 - `armyui.py <html> [saida] [L A]`: faz tudo pela tela (paleta, tocar no chão, botão Exército, mira) em 667×320.
+
+## Movimentação
+- `movetest.py <html> [tank|dig] [pontos]`: o veículo anda 1,2 s em 8 direções a partir de pontos em morros, na beira do rio e no plano; mede quanto andou comparado ao plano e lista onde ficou preso (com o motivo: água funda, degrau, obstáculo).
