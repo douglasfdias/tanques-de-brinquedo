@@ -17,6 +17,45 @@ button{font-family:var(--body);cursor:pointer;color:inherit}
 .toy{font-family:var(--toy);font-weight:400;letter-spacing:.5px;-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill;text-shadow:0 2px 0 var(--ink),0 3px 0 var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+
+<style id="cine">body.cine .hud>*:not(#banner),body.cine #jm,body.cine #ja,body.cine #bossBar{opacity:0!important;pointer-events:none!important;transition:opacity .6s}
+body::before,body::after{content:"";position:fixed;left:0;right:0;height:0;background:#120c07;z-index:8;transition:height .7s;pointer-events:none}body::before{top:0}body::after{bottom:0}body.cine::before,body.cine::after{height:9vh}</style>
+<style id="premium-game-pass">
+/* Camada visual incremental: acabamento de game sem alterar geometria ou lógica. */
+:root{--ink:#29190f;--sun:#ffd34d;--red:#e94332;--cream:#f7ead0}
+button{touch-action:manipulation}
+.ruler,.pal,.ptab,.ter,.bhint,.wave,.cmp,.rb,.gb,.cb,.opt,.fire i,.joy i{
+  box-shadow:0 3px 0 rgba(35,20,10,.95),0 5px 12px rgba(20,14,8,.22),inset 0 1px 0 rgba(255,255,255,.35)
+}
+.ruler{border-radius:12px;background-image:linear-gradient(180deg,rgba(255,255,255,.13),transparent 42%),repeating-linear-gradient(90deg,rgba(43,26,14,.38) 0 1px,transparent 1px 10px),linear-gradient(180deg,#e8bb7e,#b9773c);background-size:100% 100%,100% 5px,100% 100%;background-repeat:no-repeat;background-position:0 0,0 100%,0 0}
+.res b{filter:drop-shadow(0 1px 0 rgba(0,0,0,.2))}
+.wave{border-radius:8px;box-shadow:0 4px 0 var(--ink),0 7px 15px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.25)}
+.mmw{filter:drop-shadow(0 4px 5px rgba(0,0,0,.25))}
+.cmp{background:linear-gradient(145deg,#e7bd78,#a96a36);box-shadow:0 4px 0 var(--ink),inset 0 0 0 3px rgba(255,226,169,.55)}
+#mm{border-color:#f4d29b;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2)}
+.rb{background:linear-gradient(145deg,#fff3d5,#d7b77d);transition:transform .12s,filter .12s}
+.cb{transition:transform .12s,filter .12s}
+#bb{background:radial-gradient(circle at 32% 25%,#fff1ad 0,#ffd44b 42%,#c98216 100%)}
+#tb{background:radial-gradient(circle at 32% 25%,#c8e4ff 0,#3988e7 48%,#17437f 100%)}
+#vehB{background:radial-gradient(circle at 32% 25%,#ffe0b4 0,#ff9a3d 48%,#a94b12 100%)}
+#camZ{background:radial-gradient(circle at 32% 25%,#d9ffc1 0,#67c747 48%,#2b7024 100%)}
+.fire{border-color:rgba(41,25,15,.65);background:radial-gradient(circle,rgba(255,255,255,.08),rgba(230,59,46,.24));filter:drop-shadow(0 3px 5px rgba(0,0,0,.2))}
+.fire i{box-shadow:0 4px 0 var(--ink),0 0 0 4px rgba(255,220,190,.45),inset 0 2px 2px rgba(255,255,255,.3)}
+.pal{background-image:linear-gradient(180deg,rgba(255,255,255,.16),transparent 30%),repeating-linear-gradient(90deg,rgba(43,26,14,.2) 0 1px,transparent 1px 12px),linear-gradient(#dca36a,#ad6936);background-size:100% 100%,100% 5px,100% 100%;background-repeat:no-repeat;background-position:0 0,0 100%,0 0;border-radius:15px}
+.opt{background:linear-gradient(155deg,#ffc16e,#df741b);border-radius:13px;box-shadow:0 4px 0 var(--ink),0 6px 10px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.45)}
+.opt i{background:radial-gradient(circle at 50% 30%,#fff,#e9d8b8);border-color:rgba(43,26,14,.6)}
+.opt.on{background:linear-gradient(155deg,#fff19a,#f4b928);box-shadow:0 5px 0 var(--ink),0 0 0 2px #fff3c2}
+.joy{border-color:rgba(41,25,15,.55);background:radial-gradient(circle,rgba(255,255,255,.10),rgba(28,20,12,.28));box-shadow:0 0 0 2px rgba(255,255,255,.25),0 5px 16px rgba(0,0,0,.22)}
+.joy i{background:radial-gradient(circle at 32% 25%,#fff,#c6cbd1 65%,#777f89);box-shadow:0 4px 0 var(--ink),inset 0 2px 3px rgba(255,255,255,.8)}
+.joy.aim i{background:radial-gradient(circle at 32% 25%,#ffb6a9,#ed4939 62%,#9e2019)}
+#toast{background:linear-gradient(#fff9e9,#ead6ad);box-shadow:0 4px 0 var(--ink),0 8px 18px rgba(0,0,0,.2)}
+#banner{box-shadow:0 6px 0 var(--ink),0 12px 28px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn,.pill,.mode,.gbtn,.upt,.xb{transition:transform .12s,filter .12s,box-shadow .12s}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px;filter:brightness(1.12)}
+@media (max-height:360px){.mmw{filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}.ruler{padding-top:2px;padding-bottom:4px}}
+@media (max-width:620px){.rb{width:38px;height:38px}.ruler{border-width:2.5px}.pal{gap:7px}}
+</style>
+
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3d8fd6">
 <meta name="mobile-web-app-capable" content="yes">
@@ -812,8 +851,8 @@ const DOOR={piv:null,open:0,want:0};
       c.fillStyle='rgba(255,210,140,.5)';c.beginPath();c.ellipse(w/2,h*.28,60,34,0,0,7);c.fill();c.fillStyle='#8a5a34';c.beginPath();c.moveTo(0,h);c.lineTo(w*.32,h*.6);c.lineTo(w*.68,h*.6);c.lineTo(w,h);c.fill();
       c.strokeStyle='rgba(50,30,15,.6)';c.lineWidth=3;for(let k=-3;k<=3;k++){c.beginPath();c.moveTo(w/2+k*18,h*.6);c.lineTo(w/2+k*70,h);c.stroke()}
       c.fillStyle='#c0303a';c.beginPath();c.ellipse(w/2,h*.83,70,22,0,0,7);c.fill();c.fillStyle='#ffd23f';c.fillRect(w*.62,h*.5,40,40);c.fillStyle='#3a7bd5';c.fillRect(w*.66,h*.45,26,26)});
-    const sz=bb.getSize(new THREE.Vector3()),c2=bb.getCenter(new THREE.Vector3());const m=new THREE.Mesh(new THREE.PlaneGeometry(sz.x*.98,sz.y*.98),new THREE.MeshBasicMaterial({map:hall}));m.position.set(c2.x,c2.y,bb.min.z-.06);scene.add(m)}}
-function updDoor(dt){if(!DOOR.piv)return;DOOR.open+=(DOOR.want-DOOR.open)*Math.min(1,dt*1.4);DOOR.piv.rotation.y=DOOR.open*1.35}
+    const sz=bb.getSize(new THREE.Vector3()),c2=bb.getCenter(new THREE.Vector3());const m=new THREE.Mesh(new THREE.PlaneGeometry(sz.x*.98,sz.y*.98),new THREE.MeshBasicMaterial({map:hall}));m.position.set(c2.x,c2.y,-.86);scene.add(m)}}// o corredor fica dentro da porta fechada (a moldura branca está logo atrás)
+function updDoor(dt){if(!DOOR.piv)return;DOOR.open+=(DOOR.want-DOOR.open)*Math.min(1,dt*1.4);DOOR.piv.rotation.y=-DOOR.open*1.5}// abre para fora, para o deque
 // ---- mangueira enrolada (esguicha quando leva tiro) ----
 {const[cx,cz]=spot(84,74,9),pts=[];for(let t=0;t<=3*6.283;t+=.25){const r=2+t/6.283*1.45;pts.push(new THREE.Vector3(cx+Math.cos(t)*r,0,cz+Math.sin(t)*r))}
   const last=pts[pts.length-1];pts.push(new THREE.Vector3(last.x+3,0,last.z+2),new THREE.Vector3(last.x+7,0,last.z+1),new THREE.Vector3(last.x+10,0,last.z-2));
@@ -1938,7 +1977,7 @@ function winScreen(){jingle([72,76,79,84,79,84],.13);const t=Math.round((perform
 
 
 /* ================= BATALHA CONTRA O COMPUTADOR ================= */
-const DIFF={facil:{n:'Fácil',inc:.55,max:3,first:90,gap:60,spread:2.6,hp:3,guards:1,fire:2.8},normal:{n:'Normal',inc:1,max:5,first:60,gap:45,spread:1.6,hp:4,guards:2,fire:2.1},dificil:{n:'Difícil',inc:1.5,max:7,first:40,gap:34,spread:.9,hp:5,guards:3,fire:1.6}};
+const DIFF={facil:{n:'Fácil',inc:.55,max:3,first:90,gap:60,spread:2.6,hp:3,guards:1,fire:2.8,bld:1},normal:{n:'Normal',inc:1,max:5,first:60,gap:45,spread:1.6,hp:4,guards:2,fire:2.1,bld:2},dificil:{n:'Difícil',inc:1.5,max:7,first:40,gap:34,spread:.9,hp:5,guards:3,fire:1.6,bld:3}};
 let MODE='explore',DF=DIFF.normal;
 const PL={hp:6,max:6,dead:0,inv:0};
 /* ================= GARAGEM, RETROESCAVADEIRA E CAMINHÃO ================= */
@@ -2097,7 +2136,7 @@ function renderGar(){$('#garL').innerHTML=Object.keys(VEH).map(k=>{const v=VEH[k
   else if(base.lvl<(v.lv||0)){st='🔒 Base nível '+v.lv}else{st='Ainda não tem';btn='<button class="btn" data-bv="'+k+'">'+v.c+' '+PCI+(v.m?' + '+v.m+' 🔮':'')+'</button>'}
   return'<div class="up"><div><b>'+v.n+'</b><p>'+v.d+'</p><p><i>'+st+'</i></p></div>'+btn+'</div>'}).join('')}
 
-const AI={money:20,waveT:60,waveN:0,last:'',deaths:{N:0,B:0,S:0},camp:{N:0,B:0,S:0},list:[],guardT:8,buildT:30,kills:0,warn10:false,arrow:null,arrowT:0};
+const AI={money:20,waveT:60,waveN:0,last:'',deaths:{N:0,B:0,S:0},camp:{N:0,B:0,S:0},hits:{N:0,B:0,S:0},list:[],guardT:8,buildT:30,kills:0,warn10:false,arrow:null,arrowT:0,plan:'expandir',planT:24,planK:'B',outpost:{},fortHitT:0,coreHP:-1,rdT:20,engT:6};
 const CROSS={N:{x:45,z:160,n:'pela ponte do oeste'},B:{x:86,z:155,n:'pelo vau de pedras'},S:{x:132,z:162.5,n:'pela ponte do leste'}};
 const APPROACH=[{k:'frente',x:B1.x,z:B1.z-15,t:''},{k:'oeste',x:B1.x-22,z:B1.z-4,t:' e vão cercar a base pelo oeste'},{k:'leste',x:B1.x+22,z:B1.z-4,t:' e vão cercar a base pelo leste'},{k:'tras',x:B1.x,z:B1.z+12,t:' e vão dar a volta por trás da base'}];
 const SPAWN={N:[B2.x-14,B2.z+2],B:[B2.x-6,B2.z+14],S:[B2.x+6,B2.z+14]};
@@ -2122,7 +2161,7 @@ function fieldDir(F,x,z){const i=clamp(x|0,0,W-1),j=clamp(z|0,0,D-1);let k=j*W+i
   const R2=best>=1e9?3:1;for(let dj=-R2;dj<=R2;dj++)for(let di=-R2;di<=R2;di++){if(!di&&!dj)continue;const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=W||nj>=D)continue;const v=F[nj*W+ni];if(v<best){best=v;bi=ni;bj=nj}}
   if(bi<0)return null;const dx=bi+.5-x,dz=bj+.5-z,l=Math.hypot(dx,dz)||1;return{x:dx/l,z:dz/l,v:best}}
 const fval=(F,x,z)=>F[clamp(z|0,0,D-1)*W+clamp(x|0,0,W-1)];
-function spawnEnemy(route,role,extra){const sp=SPAWN[route||'B'];const x=sp[0]+rnd(-1.5,1.5),z=sp[1]+rnd(-1.5,1.5),y=ground(x,z).y;const bld=role==='builder'||role==='bridge',t=makeTank(bld?'#ff9a3d':'#ff4d4d',bld?'#a85a10':'#9a2424');
+function spawnEnemy(route,role,extra){const sp=SPAWN[route||'B'];const x=sp[0]+rnd(-1.5,1.5),z=sp[1]+rnd(-1.5,1.5),y=ground(x,z).y;const bld=role==='builder'||role==='bridge'||role==='eng',t=makeTank(bld?'#ff9a3d':'#ff4d4d',bld?'#a85a10':'#9a2424');
   const ehp=DF.hp+Math.floor(upTotal()/4);const o=addObs(Object.assign({x,z,r:.95,top:y+1.6,team:'e',hp:ehp,mhp:ehp,g:t.g,debris:['#ff4d4d','#9a2424','#2a2d38'],dsize:.5,reward:{pc:3},name:'Tanque inimigo',mobile:true,tank:t,route,role,wi:0,cd:rnd(1.5,3),head:Math.PI,vx:0,vz:0,y,bt:0,
     onDestroy:o=>{AI.kills++;if(o.route)AI.deaths[o.route]++;}},extra||{}));t.g.position.set(x,y,z);AI.list.push(o);return o}
 // caixa em volta de cada travessia: dá para ir do lado oeste ao leste por dentro dela?
@@ -2135,14 +2174,14 @@ function crossOpen(k){if(NAV.dirty)navBuild();const[x0,x1,z0,z1]=CBOX[k],w=x1-x0
 function bridgeSpot(k){const c=CROSS[k];let best=null;for(let x=c.x-3;x<=c.x+3;x+=.5){let zn=-1,zs=-1;
     for(let z=c.z-12;z<=c.z+12;z+=.5){if(isDeep(x,z)){if(zn<0)zn=z;zs=z}}if(zn<0)continue;
     if(terrH(x,zn-1.5)<0||terrH(x,zs+1.5)<0)continue;const L=zs-zn;if(L<18&&(!best||L<best.L))best={x,zn,zs,L}}return best}
-function enemyBridge(k){const b=bridgeSpot(k);if(!b)return false;const y=Math.max(.42,ground(b.x,b.zn-1.6).y-.05,ground(b.x,b.zs+1.6).y-.05);ruler(b.x,b.zn-1.6,b.x,b.zs+1.6,y);NAV.dirty=true;navBuild();toast('🔴 O computador construiu uma ponte '+CROSS[k].n.replace('pela ','na ').replace('pelo ','no '));return true}
+function enemyBridge(k){const b=bridgeSpot(k);if(!b)return false;const y=Math.max(.42,ground(b.x,b.zn-1.6).y-.05,ground(b.x,b.zs+1.6).y-.05);ruler(b.x,b.zn-1.6,b.x,b.zs+1.6,y);NAV.dirty=true;navBuild();toast('🔴 O computador construiu uma ponte '+CROSS[k].n.replace('pela ','perto da ').replace('pelo ','perto do '));return true}
 function chooseRoute(){let best=null,bs=1e9;for(const k in CROSS){const c=CROSS[k],F=field('X'+k,c.x,c.z,2.2),sp=SPAWN[k];if(fval(F,sp[0],sp[1])>=1e9||!crossOpen(k))continue;
   let def=0;OBS.forEach(o=>{if(o.dead||o.team!=='p'||!o.hp)return;const d=Math.hypot(o.x-c.x,o.z-c.z);if(o.isTower&&d<16)def+=3;else if(o.name==='Muro'&&d<10)def+=.35});
   const sc=def+AI.deaths[k]*1.1+AI.camp[k]*.06+(k===AI.last?1.6:0)+Math.random()*2.4;if(sc<bs){bs=sc;best=k}}return best}
 function chooseApproach(){let best=APPROACH[0],bs=1e9;APPROACH.forEach(a=>{let def=0;OBS.forEach(o=>{if(!o.dead&&o.team==='p'&&o.isTower&&Math.hypot(o.x-a.x,o.z-a.z)<14)def+=3});const sc=def+Math.random()*2.6+(a.k==='tras'?1.2:0)+(AI.waveN<1&&a.k!=='frente'?3:0);if(sc<bs){bs=sc;best=a}});return best}
 function sendWave(){if(PACT&&!BOSS.bossDead){const size=Math.min(DF.max,2+Math.floor(AI.waveN*.7)),cost=12*size;if(AI.money<cost){AI.waveT=6;return}AI.money-=cost;AI.waveN++;const wp=[{k:'boss',x:B3.x,z:B3.z,sr:7}];
     for(let i=0;i<size;i++)setTimeout(()=>{if(MODE==='battle'&&!won&&PACT)spawnEnemy('S','attack',{wp,route:null})},i*900);AI.waveT=Math.max(22,DF.gap-AI.waveN*2);banner('ONDA '+AI.waveN+' ALIADA',size+' tanques do computador vão atacar o super tanque','good');return}
-  let size=Math.min(DF.max,2+Math.floor(AI.waveN*.7));const low=BASEO&&BASEO.hp<BASEO.maxhp*.35;if(low)size=Math.max(1,size-1);const cost=12*size;
+  let size=Math.min(DF.max+(DF===DIFF.facil?0:1),2+Math.floor(AI.waveN*.7)+Math.max(0,Math.floor((AI.money-110)/60)));const low=BASEO&&BASEO.hp<BASEO.maxhp*.35;if(low)size=Math.max(1,size-1);const cost=12*size;
   if(AI.money<cost){AI.waveT=6;return}const r=chooseRoute();
   if(!r){// todas as travessias cortadas: manda um construtor fazer uma ponte
     AI.waveT=8;if(!AI.list.some(o=>!o.dead&&o.role==='bridge')&&AI.money>=15){const ks=Object.keys(CROSS).filter(k=>bridgeSpot(k)).sort((a,b)=>Math.hypot(CROSS[a].x-B2.x,CROSS[a].z-B2.z)-Math.hypot(CROSS[b].x-B2.x,CROSS[b].z-B2.z));
@@ -2155,15 +2194,18 @@ function sendWave(){if(PACT&&!BOSS.bossDead){const size=Math.min(DF.max,2+Math.f
 function enemyTarget(o){if(PACT){let best=null,bd=14;for(const q of OBS){if(q.dead||q.team!=='b'||!q.hp)continue;const d=Math.hypot(q.x-o.x,q.z-o.z)-(q.ext||1);if(d<bd){bd=d;best={x:q.x,z:q.z,y:q.top-1,d:Math.hypot(q.x-o.x,q.z-o.z),q}}}return best}
   let best=null,bd=1e9;if(PL.dead<=0){const d=Math.hypot(tank.x-o.x,tank.z-o.z);if(d<12){best={x:tank.x,z:tank.z,y:tank.y,d,pl:true};bd=d*.8}}
   for(const q of OBS){if(q.dead||q.team!=='p'||!q.hp)continue;const d=Math.hypot(q.x-o.x,q.z-o.z)-q.ext;const lim=q.isBase?13:10;if(d<lim&&d<bd){bd=d;best={x:q.x,z:q.z,y:q.top-1,d:Math.hypot(q.x-o.x,q.z-o.z),q}}}return best}
-function updEnemies(dt){for(let n=AI.list.length-1;n>=0;n--){const o=AI.list[n];if(o.dead){AI.list.splice(n,1);continue}if(o.sinking)continue;
+function updEnemies(dt){for(let n=AI.list.length-1;n>=0;n--){const o=AI.list[n];if(o.dead){AI.list.splice(n,1);for(const k in CROSS)if(Math.hypot(o.x-CROSS[k].x,o.z-CROSS[k].z)<24)AI.hits[k]++;continue}if(o.sinking)continue;
   const T=enemyTarget(o);let dir=null,hold=false;
   if(o.role==='guard'){const pd=Math.hypot(tank.x-B2.x,tank.z-B2.z);let gx,gz;if(PL.dead<=0&&pd<34){gx=tank.x;gz=tank.z;hold=Math.hypot(tank.x-o.x,tank.z-o.z)<7}else{gx=o.px;gz=o.pz;hold=Math.hypot(gx-o.x,gz-o.z)<1.5}
     const dx=gx-o.x,dz=gz-o.z,l=Math.hypot(dx,dz)||1;dir={x:dx/l,z:dz/l}}
   else if(o.role==='bridge'){const b=bridgeSpot(o.bk);if(!b||crossOpen(o.bk)){o.role='guard';o.px=B2.x+rnd(-6,6);o.pz=B2.z+12+rnd(-3,3)}else{const tx=b.x,tz=b.zn-2.6,F=field('Y'+o.bk+Math.round(tz),tx,tz,2.5);
       if(Math.hypot(tx-o.x,tz-o.z)<3.4){hold=true;o.bt+=dt;if(Math.random()<dt*6)part(o.x,o.y+1.4,o.z,'#ffd23f',rnd(-1,1),rnd(1,2),rnd(-1,1),.4,6);if(o.bt>3){o.bt=0;enemyBridge(o.bk);o.role='guard';o.px=B2.x+rnd(-6,6);o.pz=B2.z+12+rnd(-3,3)}}
       else{dir=fieldDir(F,o.x,o.z);if(!dir){const dx=tx-o.x,dz=tz-o.z,l=Math.hypot(dx,dz)||1;dir={x:dx/l,z:dz/l}}}}}
+  else if(o.role==='eng'){const J=o.job,st=J.steps[J.i];if(!st){o.role='guard';o.px=B2.x+rnd(-6,6);o.pz=B2.z+12+rnd(-3,3)}else{const F=field('E'+Math.round(st.x)+'_'+Math.round(st.z),st.x,st.z,2.4);
+      if(Math.hypot(st.x-o.x,st.z-o.z)<3||fval(F,o.x,o.z)<=.6){hold=true;o.bt+=dt;if(Math.random()<dt*8)part(st.bx!=null?st.bx:o.x,o.y+1.2,st.bz!=null?st.bz:o.z,'#ffd23f',rnd(-1,1),rnd(1,2),rnd(-1,1),.4,6);if(o.bt>st.t){o.bt=0;st.fn();J.i++}}
+      else{dir=fieldDir(F,o.x,o.z);if(!dir){const dx=st.x-o.x,dz=st.z-o.z,l=Math.hypot(dx,dz)||1;dir={x:dx/l,z:dz/l}}}}}
   else if(o.role==='builder'){const p=o.pt;if(p.owner){o.role='guard';o.px=B2.x+rnd(-6,6);o.pz=B2.z+12+rnd(-3,3)}else{const F=field('C'+o.pi,p.x+2.2,p.z,3.5);if(fval(F,o.x,o.z)<=.5||Math.hypot(p.x+2.2-o.x,p.z-o.z)<3.6){hold=true;o.bt+=dt;{const ex=o.x-p.x-2.2,ez=o.z-p.z,dd=Math.hypot(ex,ez)||1;if(dd<2.7){o.x+=ex/dd*dt*1.6;o.z+=ez/dd*dt*1.6}}// sai de cima do lugar onde o coletor vai nascer
-      if(Math.random()<dt*6)part(o.x,o.y+1.4,o.z,'#ffd23f',rnd(-1,1),rnd(1,2),rnd(-1,1),.4,6);if(o.bt>3){coletor(p,'e');NAV.dirty=true;toast('🔴 O computador tomou um baú!');o.role='guard';o.px=p.x+rnd(-4,4);o.pz=p.z+rnd(-4,4)}}else dir=fieldDir(F,o.x,o.z)}}
+      if(Math.random()<dt*6)part(o.x,o.y+1.4,o.z,'#ffd23f',rnd(-1,1),rnd(1,2),rnd(-1,1),.4,6);if(o.bt>3){coletor(p,'e');NAV.dirty=true;toast('🔴 O computador tomou um baú!');toAttackOrGuard(o,p.x,p.z)}}else dir=fieldDir(F,o.x,o.z)}}
   else{if(o.wi===0&&o.route&&(o.rchk=(o.rchk||0)-dt)<=0){o.rchk=2;if(!crossOpen(o.route)){const r2=chooseRoute();if(r2){o.route=r2;o.wp=[{k:'X'+r2,x:CROSS[r2].x,z:CROSS[r2].z,sr:2.2}].concat(o.wp.slice(1))}}}
     const w=o.wp[o.wi];const F=field(w.k,w.x,w.z,w.sr);const fv=fval(F,o.x,o.z);
     if(fv>=1e9&&o.wi<o.wp.length-1&&Math.hypot(w.x-o.x,w.z-o.z)>6&&!fieldDir(F,o.x,o.z))o.wi++;
@@ -2193,16 +2235,54 @@ function moveUnit(o,dir,hold,dt,spb){
   seat(o,FOOT.ai,dt,-.45);o.top=o.y+1.7;
   const spd=Math.hypot(o.vx,o.vz);
   o.g.position.set(o.x,o.y,o.z);o.g.rotation.y=o.head;if(spd>.8)mow(o.x,o.z,1,o.head)}
+// ===== OPONENTE ESPERTO: o computador escolhe um plano conforme o que vocês fazem, e constrói como vocês =====
+// planos: expandir (tomar baús), defender (o forte), fortificar (um posto na saída de uma travessia), atacar (ondas maiores), sabotar (ir atrás dos coletores de vocês)
+const PLANS={expandir:'🧠 O computador mudou de plano: vai mandar construtores tomar baús',defender:'🧠 O computador mudou de plano: vai proteger o forte',
+  fortificar:'🧠 O computador mudou de plano: vai fazer um posto com muro e torre ',atacar:'🧠 O computador mudou de plano: está juntando tanques para atacar',sabotar:'🧠 O computador mudou de plano: vai atacar os coletores de vocês'};
+const AI_MAXC=()=>Math.ceil(PTS.length/2)+(DF===DIFF.dificil?1:DF===DIFF.facil?-1:0);// quantos baús o computador pode ter
+function toAttackOrGuard(o,gx,gz){const gs=AI.list.filter(q=>!q.dead&&q.role==='guard').length,r=chooseRoute();
+  if(gs<DF.guards+1||!r||PACT){o.role='guard';o.px=gx+rnd(-4,4);o.pz=gz+rnd(-4,4);return}const ap=chooseApproach();o.role='attack';o.route=r;o.wi=0;o.wp=[{k:'X'+r,x:CROSS[r].x,z:CROSS[r].z,sr:2.2},{k:'A'+ap.k,x:ap.x,z:ap.z,sr:3},{k:'base',x:B1.x,z:B1.z,sr:6}]}
+function planAI(){const myC=PTS.filter(p=>p.owner==='e').length,thC=PTS.filter(p=>p.owner==='p').length,free=PTS.filter(p=>!p.owner).length;
+  const nearFort=PL.dead<=0&&Math.hypot(tank.x-B2.x,tank.z-B2.z)<46,c=BOSS.core,hurt=c&&!c.dead&&c.hp<c.mhp*.75;
+  if(c&&!c.dead){if(AI.coreHP>=0&&c.hp<AI.coreHP)AI.fortHitT=25;AI.coreHP=c.hp}
+  const K=Object.keys(CROSS).sort((a,b)=>(AI.camp[b]+AI.hits[b]*4)-(AI.camp[a]+AI.hits[a]*4))[0];
+  const S={expandir:(myC<AI_MAXC()?Math.min(free,4)*.8:0)+(thC>myC?1.2:0),defender:(nearFort?4.2:0)+(AI.fortHitT>0?3:0)+(hurt?1.5:0),
+    fortificar:(AI.camp[K]>10?2+Math.min(1.6,AI.camp[K]/25):0)+AI.hits[K]*.9+(AI.waveN>=2?.6:0)-(AI.outpost[K]?4:0),atacar:1.2+Math.min(1.2,AI.money/120)+AI.waveN*.05,sabotar:thC>=2?1.2+(thC-myC)*.6:-9};
+  let best='atacar',bs=-1e9;for(const k in S){const v=S[k]+(k===AI.plan?.7:0)+Math.random()*.5;if(v>bs){bs=v;best=k}}
+  AI.planK=K;if(best!==AI.plan){AI.plan=best;toast(PLANS[best]+(best==='fortificar'?CROSS[K].n.replace('pela ','na saída da ').replace('pelo ','na saída do '):''))}}
+// muro de blocos do computador (vermelho e cinza), sobe do chão
+function buildEnemyWall(x,z){const y=ground(x,z).y,g=new THREE.Group();g.position.set(x,y,z);g.scale.y=.05;scene.add(g);const c1='#ff4d4d',c2='#8a8fa8';
+  mesh(BX(1,.7,1),c1,0,.35,0,g);mesh(BX(1,.7,1),c2,0,1.05,0,g);for(const a of[-.25,.25])for(const b of[-.25,.25])mesh(CY(.17,.17,.12,10),c2,a,1.46,b,g);
+  const o=addObs({x,z,hw:.5,hd:.5,top:y+1.4,team:'e',name:'Muro inimigo',hp:5,g,debris:[c1,c2],dsize:.5,reward:{pc:1},ewall:true,rise:1.2});NAV.dirty=true;return o}
+const okSpot=(x,z,r)=>x>3&&z>48&&x<W-3&&z<D-3&&terrH(x,z)>.15&&!hardAt(x,z)&&streamD(x,z)>4&&!OBS.some(q=>!q.dead&&obsHit(q,x,z,r))&&Math.hypot(tank.x-x,tank.z-z)>r+2;
+function nearSpot(x,z,r){for(let k=0;k<40;k++){const a=k*2.4,d=k*.12,px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d;if(okSpot(px,pz,r))return[px,pz]}return null}
+// posto avançado na saída norte de uma travessia: dois muros de cobertura (dos lados do caminho) e uma torre
+function outpostJob(k){const c=CROSS[k],z0=c.z-9,steps=[];const add=(bx,bz,fn,t)=>steps.push({x:bx,z:bz+2.6,bx,bz,fn,t});
+  for(const sx of[-1,1])for(let q=0;q<3;q++){const bx=c.x+sx*(4.5+q),bz=z0+2;add(bx,bz,()=>{const P=nearSpot(bx,bz,.9);if(P)buildEnemyWall(P[0],P[1])},1.1)}
+  {const tx=c.x+(c.x<B2.x?6:-6),tz=z0-3;add(tx,tz,()=>{const P=nearSpot(tx,tz,1.6);if(P){const o=buildEnemyTower(P[0],P[1]);o.outpost=k}},2.6)}
+  steps.push({x:c.x,z:z0-2,fn:()=>{AI.outpost[k]=true;toast('🔴 O computador terminou um posto '+c.n.replace('pela ','na saída da ').replace('pelo ','na saída do '))},t:.3});return{kind:'outpost',k,i:0,steps}}
+function repairJob(){const steps=[];for(let n=0;n<6;n++)steps.push({x:B2.x+rnd(-3,3),z:B2.z+7,t:1.4,fn:()=>{const c=BOSS.core;if(c&&!c.dead){c.hp=Math.min(c.mhp,c.hp+c.mhp*.07);for(let q=0;q<8;q++)part(c.x+rnd(-3,3),ground(c.x,c.z).y+rnd(1,5),c.z+rnd(-3,3),'#5ccb3a',0,2,0,.8,0,1.4)}}});
+  return{kind:'repair',i:0,steps}}
+function applyPlan(dt){const engs=AI.list.filter(o=>!o.dead&&o.role==='eng');
+  for(const k in AI.outpost)if(AI.outpost[k]==='going'&&!engs.some(o=>o.job.k===k))AI.outpost[k]=false;
+  AI.engT-=dt;if(AI.engT>0)return;AI.engT=5;
+  if(AI.plan==='fortificar'&&!AI.outpost[AI.planK]&&!engs.some(o=>o.job.kind==='outpost')&&AI.money>=30&&crossOpen(AI.planK)){AI.money-=30;AI.outpost[AI.planK]='going';
+    spawnEnemy(AI.planK,'eng',{job:outpostJob(AI.planK),reward:{pc:6},name:'Engenheiro inimigo'});toast('🟠 Um engenheiro inimigo saiu para construir um posto '+CROSS[AI.planK].n.replace('pela ','na ').replace('pelo ','no '))}
+  const c=BOSS.core;if(c&&!c.dead&&c.hp<c.mhp*.8&&(AI.plan==='defender'||c.hp<c.mhp*.5)&&!engs.some(o=>o.job.kind==='repair')&&AI.money>=12){AI.money-=12;spawnEnemy('B','eng',{job:repairJob(),reward:{pc:4},name:'Engenheiro inimigo'});toast('🔴 Um engenheiro inimigo está consertando o forte!')}
+  AI.rdT-=5;if(AI.plan==='sabotar'&&AI.rdT<=0&&AI.money>=26&&!PACT){const mine=PTS.filter(p=>p.owner==='p').sort((a,b)=>Math.hypot(b.x-B1.x,b.z-B1.z)-Math.hypot(a.x-B1.x,a.z-B1.z));const r=chooseRoute();
+    if(mine.length&&r){AI.rdT=40;AI.money-=26;const pt=mine[0],wp=[{k:'X'+r,x:CROSS[r].x,z:CROSS[r].z,sr:2.2},{k:'R'+Math.round(pt.x)+'_'+Math.round(pt.z),x:pt.x,z:pt.z,sr:4},{k:'base',x:B1.x,z:B1.z,sr:6}];
+      for(let i=0;i<2;i++)setTimeout(()=>{if(MODE==='battle'&&!won)spawnEnemy(r,'attack',{wp,raid:true})},i*800);toast('⚠️ 2 tanques vão atacar o coletor de vocês '+CROSS[r].n+'!');sfx('horn')}}}
 function updAI(dt){if(MODE!=='battle'||won)return;if(BOSS.fortDead){updAllies(dt);updEnemies(dt);return}
   if(NAV.dirty){NAV.t-=dt;if(NAV.t<=0){navBuild();NAV.t=4;for(const k in CROSS){const op=crossOpen(k);if(AI.open&&AI.open[k]!==op)banner(op?'PASSAGEM ABERTA':'PASSAGEM CORTADA',(op?'Dá para passar ':'Não dá mais para passar ')+CROSS[k].n,op?'good':'blue');(AI.open=AI.open||{})[k]=op}}}
   const ec=PTS.filter(p=>p.owner==='e').length;AI.money+=dt*DF.inc*(.8+.45*ec);
-  for(const k in CROSS)AI.camp[k]=AI.camp[k]*Math.exp(-dt/60)+(Math.hypot(tank.x-CROSS[k].x,tank.z-CROSS[k].z)<16?dt:0);
-  AI.waveT-=dt;if(!AI.warn10&&AI.waveT<10&&AI.waveT>0){AI.warn10=true;toast('⏰ Próximo ataque em 10 segundos!')}if(AI.waveT<=0)sendWave();
-  AI.guardT-=dt;if(AI.guardT<=0){AI.guardT=7;const gs=AI.list.filter(o=>!o.dead&&o.role==='guard').length;if(!PACT&&Math.hypot(tank.x-B2.x,tank.z-B2.z)<40&&gs<DF.guards&&AI.money>=10){AI.money-=10;const o=spawnEnemy(['N','B','S'][(Math.random()*3)|0],'guard');o.px=B2.x+rnd(-8,8);o.pz=B2.z+rnd(10,14);toast('🔴 O forte mandou um tanque de guarda!')}}
-  AI.buildT-=dt;if(AI.buildT<=0){AI.buildT=28;const free=PTS.map((p,i)=>({p,i})).filter(q=>!q.p.owner).sort((a,b)=>Math.hypot(a.p.x-B2.x,a.p.z-B2.z)-Math.hypot(b.p.x-B2.x,b.p.z-B2.z));
-    if(free.length&&AI.money>=20&&!AI.list.some(o=>!o.dead&&o.role==='builder')){AI.money-=20;const q=free[0];spawnEnemy('B','builder',{pt:q.p,pi:q.i,reward:{pc:5},name:'Construtor inimigo'});toast('🟠 Um construtor inimigo saiu para tomar um baú!')}}
-  AI.defT=(AI.defT==null?75:AI.defT)-dt;if(AI.defT<=0){AI.defT=26;const have=OBS.filter(o=>o.reinf&&!o.dead).length;if(have<2&&AI.money>=25&&AI.waveN>=1){const sp=[[B2.x-17,B2.z-9],[B2.x-17,B2.z+9],[B2.x-20,B2.z+1]].find(([x,z])=>!OBS.some(o=>!o.dead&&obsHit(o,x,z,1.6))&&ground(x,z).y>=0&&!(terrH(x,z)<0));if(sp){AI.money-=25;buildEnemyTower(sp[0],sp[1])}}}
-  OBS.forEach(o=>{if(o.reinf&&o.rise>0&&!o.dead){o.rise-=dt;o.g.scale.y=Math.min(1,1.05-o.rise/2.5);if(Math.random()<dt*10)part(o.x+rnd(-1.2,1.2),ground(o.x,o.z).y+.3,o.z+rnd(-1.2,1.2),'#c9a27a',rnd(-1,1),rnd(.5,1.5),rnd(-1,1),.7,2,1)}});
+  for(const k in CROSS){AI.camp[k]=AI.camp[k]*Math.exp(-dt/60)+(Math.hypot(tank.x-CROSS[k].x,tank.z-CROSS[k].z)<16?dt:0);AI.hits[k]*=Math.exp(-dt/120)}
+  AI.fortHitT=Math.max(0,AI.fortHitT-dt);AI.planT-=dt;if(AI.planT<=0){AI.planT=11;planAI()}if(!PACT)applyPlan(dt);
+  AI.waveT-=dt*(AI.plan==='atacar'?1.15:AI.plan==='defender'?.8:1);if(!AI.warn10&&AI.waveT<10&&AI.waveT>0){AI.warn10=true;toast('⏰ Próximo ataque em 10 segundos!')}if(AI.waveT<=0)sendWave();
+  AI.guardT-=dt;if(AI.guardT<=0){AI.guardT=7;const gs=AI.list.filter(o=>!o.dead&&o.role==='guard').length;if(!PACT&&Math.hypot(tank.x-B2.x,tank.z-B2.z)<40&&gs<DF.guards+(AI.plan==='defender'?1:0)&&AI.money>=10){AI.money-=10;const o=spawnEnemy(['N','B','S'][(Math.random()*3)|0],'guard');o.px=B2.x+rnd(-8,8);o.pz=B2.z+rnd(10,14);toast('🔴 O forte mandou um tanque de guarda!')}}
+  AI.buildT-=dt;if(AI.buildT<=0){AI.buildT=AI.plan==='expandir'?12:28;const free=PTS.map((p,i)=>({p,i})).filter(q=>!q.p.owner).sort((a,b)=>Math.hypot(a.p.x-B2.x,a.p.z-B2.z)-Math.hypot(b.p.x-B2.x,b.p.z-B2.z));
+    const busy=AI.list.filter(o=>!o.dead&&o.role==='builder').map(o=>o.pi),fr=free.filter(q=>!busy.includes(q.i));if(fr.length&&AI.money>=20&&busy.length<(AI.plan==='expandir'?DF.bld:1)&&PTS.filter(p=>p.owner==='e').length+busy.length<AI_MAXC()){AI.money-=20;const q=fr[0];spawnEnemy('B','builder',{pt:q.p,pi:q.i,reward:{pc:5},name:'Construtor inimigo'});toast('🟠 Um construtor inimigo saiu para tomar um baú!')}}
+  AI.defT=(AI.defT==null?75:AI.defT)-dt;if(AI.defT<=0){AI.defT=AI.plan==='defender'?10:26;const have=OBS.filter(o=>o.reinf&&!o.outpost&&!o.dead).length;if(have<(AI.plan==='defender'?3:2)&&AI.money>=25&&(AI.waveN>=1||AI.plan==='defender')){const sp=[[B2.x-9,B2.z+17],[B2.x+9,B2.z+17],[B2.x+1,B2.z+20],[B2.x-18,B2.z+6],[B2.x+18,B2.z+6]].find(([x,z])=>!OBS.some(o=>!o.dead&&obsHit(o,x,z,1.6))&&ground(x,z).y>=0&&!(terrH(x,z)<0));if(sp){AI.money-=25;buildEnemyTower(sp[0],sp[1])}}}
+  OBS.forEach(o=>{if((o.reinf||o.ewall)&&o.rise>0&&!o.dead){o.rise-=dt;o.g.scale.y=Math.min(1,1.05-o.rise/(o.ewall?1.2:2.5));if(Math.random()<dt*10)part(o.x+rnd(-1.2,1.2),ground(o.x,o.z).y+.3,o.z+rnd(-1.2,1.2),'#c9a27a',rnd(-1,1),rnd(.5,1.5),rnd(-1,1),.7,2,1)}});
   updAllies(dt);if(AI.arrowT>0)AI.arrowT-=dt;updEnemies(dt)}
 function buildEnemyTower(x,z){const t=towerMesh(x,z,'#ff4d4d','#8a8fa8');t.g.scale.y=.05;const o=addObs({x,z,r:1,top:t.y+2.5,team:'e',hp:7,g:t.g,tg:t.tg,debris:['#ff4d4d','#8a8fa8','#2a2f45'],dsize:.5,reward:{pc:6},name:'Torre de reforço',reinf:true,rise:2.5});NAV.dirty=true;toast('🔴 O forte está construindo uma torre de reforço!');return o}
 function hurtPlayer(d){if(MODE!=='battle'||PL.dead>0||PL.inv>0)return;PL.hp-=d;PL.inv=.35;vib(80);sfx('hurt');const h=$('#hurt');h.style.opacity=1;setTimeout(()=>h.style.opacity=0,220);updHP();
@@ -2225,7 +2305,7 @@ function loseScreen(){if(won)return;jingle([67,64,60,55,48],.24);won=true;paused
 /* ================= AJUDA ================= */
 const HELP='<h2>Como jogar</h2><ul><li><b>Polegar esquerdo:</b> dirigir. <b>Direito:</b> mirar e atirar.</li><li><b>Água:</b> rasa deixa lento; funda (azul-escura) ninguém atravessa. Tiro no chão abre buraco; tiro de novo na poça deixa funda. Buraco encostado no rio enche na hora: dá para cortar as passagens. Quem estiver em cima afunda!</li><li>Grama alta, areia, lama e poças deixam o tanque lento. Trilhas e livros são rápidos.</li><li>Livros finos o tanque sobe direto. Livros grossos só com <b>📐 rampa</b> (ou derrubando o livro). O riacho se atravessa pelas duas pontes de régua, pelo vau de pedras (raso) ou com uma <b>📏 ponte</b> sua.</li><li><b>Quase tudo quebra:</b> blocos, copinhos, cartas, vasos, pedras, a bola, o regador (vira lama), livros, rampas, as réguas e as almofadas do forte (abre entradas novas). Os tiros abrem buracos que enchem de água, e o tanque amassa a grama alta.</li></ul>'+
  '<h2>Base, garagem e máquinas</h2><ul><li><b>Níveis da base (até o 4):</b> cada nível aumenta a área onde dá para construir, dá mais vida à caixa e libera construções. Nível 2: Máquina, Binóculo e Escudo. Nível 3: Garagem e Retroescavadeira. Nível 4: Caminhão e torres mais fortes.</li><li><b>Garagem:</b> chegue na porta e toque em <b>Garagem</b> para trocar de veículo. O que fica guardado está seguro; se a garagem cair, os veículos saem com pouca vida. Veículo parado lá fora: chegue perto e toque em <b>Entrar</b>.</li><li><b>Retroescavadeira:</b> não atira. Puxe o polegar direito para <b>cavar</b> (cabem 3 pás no balde) e toque em <b>Despejar</b> para fazer um morro ou tapar água. Para atacar, encoste a pá nos inimigos.</li><li><b>Caminhão:</b> acompanha a retroescavadeira e recebe a terra (12 pás). Com terra nele, <b>Despejar</b> manda o caminhão despejar onde você mirar.</li><li>Use morros para atrapalhar o caminho dos inimigos ou pôr uma torre lá em cima. Buraco perto do rio enche de água.</li></ul>'+
- '<h2>Economia</h2><ul><li><b>🧩 Pecinhas</b> constroem tudo. Estão soltas pelo quintal, saem de coisas derrubadas e dos <b>coletores</b>.</li><li><b>⭐ Baús</b> espalhados pelos lados: com um <b>🦾 coletor</b> (15🧩) o baú rende pecinhas sozinho e amplia a área onde vocês podem construir.</li><li><b>🔮 Bolinhas de gude</b> são raras: em cima de livros, dentro de copinhos, no meio da lagoa. Servem para <b>🔧 melhorar o tanque</b> e subir a base.</li><li>Dois baús são do computador: derrube o coletor dele e tome o baú.</li><li>São três times: vocês, o computador (forte de almofadas) e o <b>super tanque</b> , que guarda a escada do deque na frente da porta da casa. Suba no deque pela tábua da escada. Para vencer, derrube o forte (atire no cobertor do meio) e o super tanque: aí a porta abre, e lá dentro é a próxima fase. Na janela da base dá para fazer <b>aliança</b> com o computador contra o super tanque.</li></ul><h2>Novidades</h2><ul><li><b>Quintal de verdade:</b> vocês começam no canto da cerca e atravessam até a casa. Riacho com duas pontes e um vau de pedras, árvore no meio com canteiro de pedras, formigueiro, carrinho de mão (passe por baixo!), pátio de pedras com churrasqueira, mesa e cadeiras, e o deque com o super tanque.</li><li><b>Colisões caprichadas:</b> o tanque bate pelo tamanho que aparece e se apoia no chão inclinando nos morros.</li><li><b>🪙 Baús enterrados:</b> procure um <b>X</b> bem fraquinho, cor de terra, no gramado. Dê dois tiros no X (ou cave com a retroescavadeira) para desenterrar o tesouro.</li><li><b>🤖 Ajudantes:</b> escolha 0, 1 ou 2 tanques aliados antes da batalha. Eles seguem você, defendem a caixa e cada um tem as próprias melhorias.</li><li><b>🔧 Melhorias sem limite:</b> canhão, esteiras, blindagem e ímã sobem de nível para sempre. As 🔮 bolinhas reaparecem pelo quintal (piscam no minimapa).</li><li><b>🛠️ Oficina</b> conserta a caixa e os tanques por perto. <b>🛡️ Escudo</b> (base nv.2) corta pela metade o dano na caixa.</li><li><b>🐜 Formigas:</b> se levarem tiro, ficam bravas, sobem no tanque e roubam pecinhas. Passe pela água para elas se afogarem.</li><li><b>Câmera:</b> as setas verdes do minimapa giram a vista; o botão <b>Câmera</b> aproxima, afasta ou mostra a vista panorâmica. A bússola e o minimapa giram junto. Toque no minimapa para ver o quintal inteiro.</li><li><b>Tiro:</b> arraste o polegar direito para mirar (quanto mais puxa, mais longe) ou dê um toque rápido no lado direito para atirar para onde o canhão aponta.</li></ul><p class="small">Fique de olho: as formigas carregam pecinhas, o aspirador robô passa varrendo tudo e o gato às vezes deita na régua. A mangueira esguicha se levar tiro.</p><p class="small">No modo batalha, o forte manda ondas de tanques, guardas e construtores, e pode levantar até duas torres de reforço.</p>';
+ '<h2>Economia</h2><ul><li><b>🧩 Pecinhas</b> constroem tudo. Estão soltas pelo quintal, saem de coisas derrubadas e dos <b>coletores</b>.</li><li><b>⭐ Baús</b> espalhados pelos lados: com um <b>🦾 coletor</b> (15🧩) o baú rende pecinhas sozinho e amplia a área onde vocês podem construir.</li><li><b>🔮 Bolinhas de gude</b> são raras: em cima de livros, dentro de copinhos, no meio da lagoa. Servem para <b>🔧 melhorar o tanque</b> e subir a base.</li><li>Dois baús são do computador: derrube o coletor dele e tome o baú.</li><li>São três times: vocês, o computador (forte de almofadas) e o <b>super tanque</b> , que guarda a escada do deque na frente da porta da casa. Suba no deque pela tábua da escada. Para vencer, derrube o forte (atire no cobertor do meio) e o super tanque: aí a porta abre, e lá dentro é a próxima fase. Na janela da base dá para fazer <b>aliança</b> com o computador contra o super tanque.</li></ul><h2>Novidades</h2><ul><li><b>🧠 Computador esperto:</b> ele muda de plano conforme o que vocês fazem: manda construtores tomar baús, faz um posto com muros e torre na saída da travessia onde vocês ficam, protege e conserta o forte, ataca com ondas maiores quando junta pecinhas, ou manda tanques atrás dos coletores de vocês. Um aviso mostra o plano novo.</li><li><b>🏆 Vitória com festa:</b> ao derrubar o forte e o super tanque, a câmera voa até o deque, tem confete e fogos, os tanques comemoram e a porta da casa abre.</li><li><b>Quintal de verdade:</b> vocês começam no canto da cerca e atravessam até a casa. Riacho com duas pontes e um vau de pedras, árvore no meio com canteiro de pedras, formigueiro, carrinho de mão (passe por baixo!), pátio de pedras com churrasqueira, mesa e cadeiras, e o deque com o super tanque.</li><li><b>Colisões caprichadas:</b> o tanque bate pelo tamanho que aparece e se apoia no chão inclinando nos morros.</li><li><b>🪙 Baús enterrados:</b> procure um <b>X</b> bem fraquinho, cor de terra, no gramado. Dê dois tiros no X (ou cave com a retroescavadeira) para desenterrar o tesouro.</li><li><b>🤖 Ajudantes:</b> escolha 0, 1 ou 2 tanques aliados antes da batalha. Eles seguem você, defendem a caixa e cada um tem as próprias melhorias.</li><li><b>🔧 Melhorias sem limite:</b> canhão, esteiras, blindagem e ímã sobem de nível para sempre. As 🔮 bolinhas reaparecem pelo quintal (piscam no minimapa).</li><li><b>🛠️ Oficina</b> conserta a caixa e os tanques por perto. <b>🛡️ Escudo</b> (base nv.2) corta pela metade o dano na caixa.</li><li><b>🐜 Formigas:</b> se levarem tiro, ficam bravas, sobem no tanque e roubam pecinhas. Passe pela água para elas se afogarem.</li><li><b>Câmera:</b> as setas verdes do minimapa giram a vista; o botão <b>Câmera</b> aproxima, afasta ou mostra a vista panorâmica. A bússola e o minimapa giram junto. Toque no minimapa para ver o quintal inteiro.</li><li><b>Tiro:</b> arraste o polegar direito para mirar (quanto mais puxa, mais longe) ou dê um toque rápido no lado direito para atirar para onde o canhão aponta.</li></ul><p class="small">Fique de olho: as formigas carregam pecinhas, o aspirador robô passa varrendo tudo e o gato às vezes deita na régua. A mangueira esguicha se levar tiro.</p><p class="small">No modo batalha, o forte manda ondas de tanques, guardas e construtores, e pode levantar até duas torres de reforço.</p>';
 const STAR='<svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z" stroke="#2B1A0E" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const START='<div class="box"><div><div class="title"><span class="toy t1">TANQUES</span><span class="toy t2">DE BRINQUEDO</span><em>o quintal</em></div>'+
  '<div class="picks"><div class="pk"><span>Ajudantes</span><button class="hlp" data-h="0" aria-label="Nenhum ajudante">0</button><button class="hlp on" data-h="1" aria-label="1 ajudante">1</button><button class="hlp" data-h="2" aria-label="2 ajudantes">2</button></div>'+
@@ -2274,7 +2354,26 @@ addEventListener('resize',()=>{resize();cmpYaw=null});resize();
 
 
 const camT=new THREE.Vector3(tank.x,tank.y,tank.z),LOOK={x:0,z:0};
-function placeCam(dt){camYaw+=(camYawT-camYaw)*Math.min(1,dt*6);zoom+=(zoomT-zoom)*Math.min(1,dt*6);const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw);
+// ---- animação de vitória: a câmera voa até o deque, confete, fogos, os tanques pulam e a porta da casa abre ----
+const VICT={on:false,t:0,p0:new THREE.Vector3(),l0:new THREE.Vector3(),light:null,fw:0,cf:0,bn:0,end:0};
+function startVictory(){if(VICT.on)return;VICT.on=true;VICT.t=0;VICT.fw=VICT.cf=VICT.bn=VICT.end=0;VICT.p0.copy(camera.position);VICT.l0.set(camT.x,camT.y,camT.z);document.body.classList.add('cine');
+  jingle([60,64,67,72,67,72,76,79,84],.12);vib([60,40,60,40,140]);
+  if(!VICT.light){VICT.light=new THREE.PointLight(0xffc878,0,80,1.4);VICT.light.position.set(60,DECK.y+24,7);scene.add(VICT.light)}}
+function firework(x,y,z,c){const C=[['#ffd23f','#fff3a0'],['#ff5a2a','#ffc860'],['#ffb020','#ff7a1a']][c%3];for(let k=0;k<36;k++){const u=Math.random()*2-1,a=Math.random()*6.283,r=Math.sqrt(1-u*u),sp=7+Math.random()*4;part(x,y,z,C[k%2],Math.cos(a)*r*sp,u*sp+2,Math.sin(a)*r*sp,1.5,3,3.4)}fx('f',x,y,z,7,'#fff3c0',.3);sfx('boom',x,z)}
+function confetti(x,z,dir){for(let k=0;k<24;k++)part(x,DECK.y+2,z+rnd(-3,3),BRIGHT[k%6],dir*rnd(3,8),rnd(10,16),rnd(-3,3),3,6,3.2)}
+function updVictory(dt){if(!VICT.on)return;VICT.t+=dt;const t=VICT.t;
+  if(t>.9&&VICT.cf<6&&t>.9+VICT.cf*.4){confetti(DECK.x0+3,26,1);confetti(DECK.x1-3,26,-1);sfx('pling',60,30);VICT.cf++}
+  if(t>1.7&&VICT.fw<8&&t>1.7+VICT.fw*.6){firework(60+rnd(-26,26),DECK.y+rnd(16,28),rnd(14,34),VICT.fw);VICT.fw++}
+  if(t>2.6)DOOR.want=1;if(VICT.light)VICT.light.intensity=ss(2.6,4.6,t)*2.4;
+  if(t>3.3&&!VICT.bn){VICT.bn=1;banner('VITÓRIA!','A porta abriu: lá dentro da casa é a próxima fase','good')}
+  if(t>7.5&&!VICT.end){VICT.end=1;document.body.classList.remove('cine');winScreen()}
+  // os tanques de vocês comemoram: pulinhos e a torre girando
+  const hop=(g,tg,y,ph)=>{if(!g)return;g.position.y=y+Math.abs(Math.sin(t*7+ph))*.8;if(tg)tg.rotation.y+=dt*5};
+  hop(tank.g,tank.tg,tank.y,0);let k=1;for(const o of OBS)if(o.ally&&!o.dead&&o.tank)hop(o.tank.g,o.tank.tg,o.y,k++*1.3)}
+function camCine(dt){const t=VICT.t,a=-.5+t*.06,R=56,tx=60,ty=DECK.y+16,tz=14,k=ss(0,2.8,t),px=tx+Math.sin(a)*R,py=DECK.y+30,pz=tz+Math.cos(a)*R;
+  camera.position.set(lerp(VICT.p0.x,px,k),lerp(VICT.p0.y,py,k),lerp(VICT.p0.z,pz,k));camera.lookAt(lerp(VICT.l0.x,tx,k),lerp(VICT.l0.y,ty,k),lerp(VICT.l0.z,tz,k));
+  sun.target.position.set(tx,0,tz);updTOD(performance.now()/1000)}
+function placeCam(dt){if(VICT.on){camCine(dt);return}camYaw+=(camYawT-camYaw)*Math.min(1,dt*6);zoom+=(zoomT-zoom)*Math.min(1,dt*6);const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw);
   sun.target.position.set(camT.x+fx*4,camT.y,camT.z+fz*4);updTOD(performance.now()/1000);rippleTex.offset.x=(performance.now()/26000)%1;rippleTex.offset.y=(performance.now()/41000)%1;{const a=tank.aimOn?tank.head+tank.tg.rotation.y:0,ar=tank.aimOn?clamp(tank.aimR*.3,2.5,6):0;let lx=Math.cos(a)*ar+tank.vx*.4,lz=-Math.sin(a)*ar+tank.vz*.4;const ll=Math.hypot(lx,lz);if(ll>7){lx*=7/ll;lz*=7/ll}if(PL.dead>0||PL.sink>0){lx=lz=0}
    LOOK.x+=(lx-LOOK.x)*Math.min(1,dt*2.2);LOOK.z+=(lz-LOOK.z)*Math.min(1,dt*2.2)}
   camT.x+=(tank.x+LOOK.x-camT.x)*Math.min(1,dt*5);camT.z+=(tank.z+LOOK.z-camT.z)*Math.min(1,dt*5);camT.y+=(tank.y-camT.y)*Math.min(1,dt*3);
@@ -2334,7 +2433,7 @@ function perfShow(rdt,updMs){PERF.fr++;PERF.acc+=rdt;PERF.upd+=updMs;PERF.updN++
     el.textContent=Math.round(PERF.fr/PERF.acc)+' FPS · pior '+Math.round(PERF.worst)+' ms · lógica '+(PERF.upd/PERF.updN).toFixed(1)+' ms\nqualidade '+['leve','média','alta'][QUAL]+(cap30?' · 30 fps':'')+' · memória '+hm+' · geom '+mi.geometries+' · tex '+mi.textures+' · shaders '+renderer.info.programs.length+'\ntravadas '+PERF.hitch+(PERF.hitch?' (maior '+Math.round(PERF.hitchMax)+' ms)':'')+' · tempo '+Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+' · objetos '+OBS.length}
   PERF.fr=PERF.acc=PERF.worst=PERF.upd=PERF.updN=PERF.t=0}
 function frame(now){if(cap30&&now-lastDraw<30){requestAnimationFrame(frame);return}lastDraw=now;const rdt=(now-last)/1000,dt=Math.min(.05,rdt);last=now;perfTick(Math.min(rdt,.5));const u0=performance.now();cleanT-=dt;if(cleanT<=0){cleanT=3;cleanup()}
-  if(!paused){t+=dt;updSink(dt);updTruck(dt);{const vt=VEH.tank;if(vt.st==='resp'){vt.t-=dt;if(vt.t<=0){vt.hp=vt.max||PL.max;parkObs('tank',B1.x+6,B1.z-4,0);vt.st='parked';toast('🔧 O tanque está pronto ao lado da caixa de sapato')}}}vehT-=dt;if(vehT<=0){vehT=.25;vehScan();if(PL.veh==='dig')vehUI()}updTank(dt);updBullets(dt);updBuildings(dt);updBalls(dt);updAnts(dt,t);updEvents(dt,t);updAI(dt);revT-=dt;if(revT<=0){revT=.25;reveal(tank.x,tank.z,14)}}
+  if(!paused){t+=dt;updSink(dt);updTruck(dt);{const vt=VEH.tank;if(vt.st==='resp'){vt.t-=dt;if(vt.t<=0){vt.hp=vt.max||PL.max;parkObs('tank',B1.x+6,B1.z-4,0);vt.st='parked';toast('🔧 O tanque está pronto ao lado da caixa de sapato')}}}vehT-=dt;if(vehT<=0){vehT=.25;vehScan();if(PL.veh==='dig')vehUI()}if(!VICT.on)updTank(dt);updVictory(dt);updBullets(dt);updBuildings(dt);updBalls(dt);updAnts(dt,t);updEvents(dt,t);if(!VICT.on)updAI(dt);revT-=dt;if(revT<=0){revT=.25;reveal(tank.x,tank.z,14)}}
   placeCam(paused?.016:dt);
   if(normDirty){terrNormals();normDirty=false}
   colDirty=false;
@@ -2438,10 +2537,10 @@ function fortDown(silent){BOSS.fortDead=true;const bl=enemy.blanket,fp=enemy.fla
   AI.waveT=1e9;if(silent)return;for(let k=0;k<5;k++)setTimeout(()=>boom(B2.x+rnd(-4,4),3,B2.z+rnd(-4,4),14),k*180);
   banner('FORTE DERRUBADO!',BOSS.bossDead?'':'O computador não manda mais ondas. Falta o super tanque!','good');sfx('horn');checkWin()}
 function bossDown(silent){BOSS.bossDead=true;const wasPact=PACT;PACT=false;if(silent)return;
-  for(let k=0;k<8;k++)setTimeout(()=>{boom(B3.x+rnd(-4,4),4,B3.z+rnd(-4,4),16);debris(B3.x+rnd(-3,3),3,B3.z+rnd(-3,3),[BOSSC.hull,BOSSC.gold],.8)},k*160);vib(200);
+  for(let k=0;k<8;k++)setTimeout(()=>{boom(B3.x+rnd(-4,4),DECK.y+3,B3.z+rnd(-4,4),16);debris(B3.x+rnd(-3,3),DECK.y+2,B3.z+rnd(-3,3),[BOSSC.hull,BOSSC.gold],.8)},k*160);vib(200);
   banner('SUPER TANQUE DERROTADO!',wasPact&&!BOSS.fortDead?'A aliança acabou: agora é você contra o computador!':BOSS.fortDead?'':'Agora falta o forte de almofadas!','good');
   if(wasPact&&!BOSS.fortDead){AI.waveT=Math.max(AI.waveT,40);setTimeout(()=>toast('🔴 Sem aliança: o computador volta a atacar vocês em 40 s'),2600)}checkWin()}
-function checkWin(){if(won)return;if(BOSS.fortDead&&BOSS.bossDead){won=true;DOOR.want=1;setTimeout(()=>banner('A PORTA ABRIU!','Lá dentro da casa é a próxima fase','good'),900);setTimeout(winScreen,3600)}}
+function checkWin(){if(won)return;if(BOSS.fortDead&&BOSS.bossDead){won=true;setTimeout(startVictory,1300)}}
 function makePact(){const c=30,m=3;if(PACT||BOSS.bossDead||BOSS.fortDead)return;if(pcs<c||mbs<m){toast('Para a aliança faltam '+(pcs<c?(c-pcs)+' 🧩 ':'')+(mbs<m?(m-mbs)+' 🔮':''));return}
   pcs-=c;mbs-=m;updRes();PACT=true;AI.list.forEach(o=>{if(!o.dead&&o.role==='attack'){o.wp=[{k:'boss',x:B3.x,z:B3.z,sr:7}];o.wi=0;o.route=null}});AI.waveT=Math.min(AI.waveT,25);
   banner('ALIANÇA!','O computador agora ataca o super tanque junto com vocês','good');sfx('pling')}
@@ -2666,7 +2765,7 @@ function worldsHTML(){const L=worldList();if(!L.length)return'<p class="small">A
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1A0E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>').join('')+'</div>'}
 function saveHTML(){const nm=WORLD&&WORLD.id!=='auto'?WORLD.name:'Meu mundo '+(worldList().filter(w=>w.id!=='auto').length+1);
   return'<p class="small">Dê um nome para o seu mundo. Depois é só abrir em <b>Meus mundos</b>, na tela de início.</p><div class="wsave"><input id="wname" maxlength="24" value="'+esc(nm)+'" aria-label="Nome do mundo"><button class="pill go" id="wsaveB">Salvar</button></div>'}
-window.__dbg={DOOR,TREEC,DOGD,DECK,PATIO,FORD,CROSS,CBOX,crossOpen,bridgeSpot,hardAt,PTS,SPAWN,APPROACH,footPush,FOOT,seat,asBox,TCH,water,ahead,get TSC(){return TSC},DOG,CRIT,BUR,crater,navBuild,field,NAV,AI,B1,PL,BOSS,makePact,hostile,get PACT(){return PACT},W,D,B3,TREE,wetD,GHO,tcol,VW,RS,openBase,toyTub,validate,damage,w2s(x,z){const V2=new THREE.Vector3(x,ground(x,z).y,z).project(camera);return[(V2.x+1)/2*SW,(1-V2.y)/2*SH]},VEH,DIG,get TRUCK(){return TRUCK},get GAR(){return GAR},drive,buildVeh,digAction,dumpAction,moundAt,openGar,closeGar,garageLost,vehScan,get vehNear(){return vehNear},tryPlace,setPiece(p){piece=p},levelUp,base,addPcs(n,m){pcs+=n;mbs+=m;updRes()},AC:()=>AC,MASTER:()=>MASTER,SFXD,sfx,MUS,IB,setCam(lv,yaw){camLv=lv;zoomT=CAML[lv][0];camYaw=camYawT=yaw},crossOpen,isDeep,bridgeSpot,enemyBridge,sendWave,destroySurf,GH,get TYG(){return TYG},CROSS,obsHit,obsPush,canBe,get PLs(){return PL},hullPush,B1,B2,set camLv(v){camLv=v;zoomT=CAML[v][0]},damage,obsHit,ALLY,BUBBLE,get camYaw(){return camYaw},set camYawT(v){camYawT=v},set zoomT(v){zoomT=v},UP,spawnAlly,buildEnemyTower,MSPOTS,PICK,ANT,SOLD,shoot,crater,mergeInfo,get QUAL(){return QUAL},renderer,scene,NAV,field,fieldDir,fval,enemyTarget,ground,terrH,AI,PL,get MODE(){return MODE},VAC,CAT,applyTOD,cellType,tank,keys,get pcs(){return pcs},set pcs(v){pcs=v;updRes()},get mbs(){return mbs},set mbs(v){mbs=v;updRes()},toggleBuild,tryPlace,pick,camera,PTS,OBS,SURF,ground,selPiece:p=>{piece=p;refreshPal()},levelUp,get won(){return won},get building(){return building}};
+window.__dbg={coletor,planAI,applyPlan,outpostJob,buildEnemyWall,VICT,startVictory,DOOR,TREEC,DOGD,DECK,PATIO,FORD,CROSS,CBOX,crossOpen,bridgeSpot,hardAt,PTS,SPAWN,APPROACH,footPush,FOOT,seat,asBox,TCH,water,ahead,get TSC(){return TSC},DOG,CRIT,BUR,crater,navBuild,field,NAV,AI,B1,PL,BOSS,makePact,hostile,get PACT(){return PACT},W,D,B3,TREE,wetD,GHO,tcol,VW,RS,openBase,toyTub,validate,damage,w2s(x,z){const V2=new THREE.Vector3(x,ground(x,z).y,z).project(camera);return[(V2.x+1)/2*SW,(1-V2.y)/2*SH]},VEH,DIG,get TRUCK(){return TRUCK},get GAR(){return GAR},drive,buildVeh,digAction,dumpAction,moundAt,openGar,closeGar,garageLost,vehScan,get vehNear(){return vehNear},tryPlace,setPiece(p){piece=p},levelUp,base,addPcs(n,m){pcs+=n;mbs+=m;updRes()},AC:()=>AC,MASTER:()=>MASTER,SFXD,sfx,MUS,IB,setCam(lv,yaw){camLv=lv;zoomT=CAML[lv][0];camYaw=camYawT=yaw},crossOpen,isDeep,bridgeSpot,enemyBridge,sendWave,destroySurf,GH,get TYG(){return TYG},CROSS,obsHit,obsPush,canBe,get PLs(){return PL},hullPush,B1,B2,set camLv(v){camLv=v;zoomT=CAML[v][0]},damage,obsHit,ALLY,BUBBLE,get camYaw(){return camYaw},set camYawT(v){camYawT=v},set zoomT(v){zoomT=v},UP,spawnAlly,buildEnemyTower,MSPOTS,PICK,ANT,SOLD,shoot,crater,mergeInfo,get QUAL(){return QUAL},renderer,scene,NAV,field,fieldDir,fval,enemyTarget,ground,terrH,AI,PL,get MODE(){return MODE},VAC,CAT,applyTOD,cellType,tank,keys,get pcs(){return pcs},set pcs(v){pcs=v;updRes()},get mbs(){return mbs},set mbs(v){mbs=v;updRes()},toggleBuild,tryPlace,pick,camera,PTS,OBS,SURF,ground,selPiece:p=>{piece=p;refreshPal()},levelUp,get won(){return won},get building(){return building}};
 {let id=null;try{id=sessionStorage.getItem('tq_load');sessionStorage.removeItem('tq_load')}catch(e){}
  if(id){let r=null;try{r=JSON.parse(localStorage.getItem('tq_w_'+id))}catch(e){}
   if(r&&r.mapv!==MAPV){r=null;setTimeout(()=>toast('Esse mundo foi feito no quintal antigo (menor) e não abre mais no quintal novo'),800)}
@@ -2675,7 +2774,7 @@ window.__dbg={DOOR,TREEC,DOGD,DECK,PATIO,FORD,CROSS,CBOX,crossOpen,bridgeSpot,ha
 </script>
 <div id="upd" hidden style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:99;background:#4DB52E;color:#fff;border:3px solid #2B1A0E;border-radius:16px;box-shadow:0 4px 0 #2B1A0E;padding:8px 16px;font:800 15px 'Baloo 2',system-ui,sans-serif;cursor:pointer">Versão nova do jogo! Toque para atualizar</div>
 <script>
-(()=>{const BUILD='20261217-135932';
+(()=>{const BUILD='20261219-234306';
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  const b=document.getElementById('upd');b.onclick=()=>location.reload();
  async function check(){try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD)b.hidden=false}catch(e){}}
