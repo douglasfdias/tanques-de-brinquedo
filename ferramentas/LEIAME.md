@@ -41,3 +41,11 @@ Preparação (num ambiente novo):
 
 ## Movimentação
 - `movetest.py <html> [tank|dig] [pontos]`: o veículo anda 1,2 s em 8 direções a partir de pontos em morros, na beira do rio e no plano; mede quanto andou comparado ao plano e lista onde ficou preso (com o motivo: água funda, degrau, obstáculo).
+
+## Versão de teste (22/12): HUD novo, giro no centro, inimigo sem ondas
+- `../build_teste.py <html>`: monta a pasta `teste/` do site, separada do jogo principal.
+- `patch12.py` + `hud2.css`: aplicam todas as mudanças sobre a versão `20261220-032534`.
+- `icons3d.py <html> <pasta>`: fotografa os modelos do jogo e gera os ícones 3D.
+- `edgetest.py <html> [pontos] [tank|dig]`: tanque colado na beira da água, mede onde trava.
+- `cmdtest.py <html> facil|normal|dificil <minutos> 0|1`: batalha sem ondas, lista os ataques do computador.
+- `hudshot.py <html> <saida> <L> <A>`: capturas do HUD novo.

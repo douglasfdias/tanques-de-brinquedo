@@ -1,0 +1,51 @@
+/* HUD 2: informação fina, ícones 3D, nada de painel na frente do jogo */
+.i3{display:block;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;pointer-events:none}.i3.mi{display:inline-block;width:18px;height:18px;vertical-align:-4px}
+.hud .res{gap:3px}.hud .tl{flex-direction:row;gap:12px;top:calc(env(safe-area-inset-top,0px) + 5px);left:max(10px,env(safe-area-inset-left,0px))}
+.hud .res .i3{width:31px;height:31px}.hud .res b{font:400 20px/1 var(--toy);color:#fff;-webkit-text-stroke:3px rgba(20,14,8,.85);paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.35)}
+.score{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 4px);transform:translateX(-50%);display:flex;gap:16px;align-items:center}
+.sb{display:flex;align-items:center;gap:4px}.sb .i3{width:32px;height:32px}.sb>i{display:block;width:92px;height:9px;border-radius:5px;background:rgba(15,12,8,.62);box-shadow:0 0 0 1.5px rgba(15,12,8,.75),0 2px 4px rgba(0,0,0,.25);overflow:hidden}.sb u{display:block;height:100%;border-radius:4px;transition:width .3s}
+.sb.me u{background:linear-gradient(#8fd0ff,#2a86e8)}.sb.en u,.sb.bo u{margin-left:auto}.sb.en u{background:linear-gradient(#ff9a86,#e23a28)}.sb.bo u{background:linear-gradient(#cda4ff,#7d3fe0)}.sb.bo>i{width:60px}.sb.dn{opacity:.4}.sb.low u{background:linear-gradient(#ffd76a,#f08a1e)}
+.hud .tr{gap:6px;top:calc(env(safe-area-inset-top,0px) + 5px)}.hud .rb{width:44px;height:44px;background:none;border:0;box-shadow:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.75)) drop-shadow(0 0 2px rgba(0,0,0,.4))}
+.hud .mmw{width:88px;height:88px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}.hud .cmp{background:none;border:0;box-shadow:none}.hud .cmp span{display:none}.hud .cmp .n{display:block;width:0;height:0;margin:-7px 0 0 -7px;border:7px solid transparent;border-bottom:10px solid #fff;border-top:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.hud #mm{inset:5px;width:78px;height:78px;border:2px solid rgba(255,255,255,.85);opacity:.9;box-shadow:none}
+#edges{position:absolute;inset:0}#edges i{position:absolute;left:-11px;top:-11px;width:22px;height:22px;background:#ff3b27;clip-path:polygon(100% 50%,0 6%,26% 50%,0 94%);filter:drop-shadow(0 0 2px #fff)}
+/* comandos */
+.hud .rc{width:230px;height:200px}.hud .cb{width:54px;height:54px;border:0;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.34),rgba(20,16,10,.34) 72%);box-shadow:0 0 0 2px rgba(255,255,255,.55),0 3px 8px rgba(0,0,0,.28);padding:5px;transition:transform .1s}
+.hud .cb:active{transform:scale(.9)}.hud .cb em{display:none}
+.hud .fire{right:4px;bottom:4px;width:104px;height:104px;border:3px solid rgba(255,255,255,.5);background:radial-gradient(circle,rgba(20,16,10,.12),rgba(20,16,10,.32));filter:none}
+.hud .fire i{width:72px;height:72px;margin:-36px 0 0 -36px;border:0;background:radial-gradient(circle at 38% 28%,#ff9c86,#e2321f 58%,#8f150b);box-shadow:0 5px 10px rgba(0,0,0,.35),inset 0 2px 3px rgba(255,255,255,.55),inset 0 -5px 8px rgba(70,5,0,.45);padding:9px}
+.hud #bb{right:122px;bottom:10px;width:58px;height:58px;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.34),rgba(20,16,10,.34) 72%)}.hud #armyB{right:104px;bottom:80px;width:56px;height:56px;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.34),rgba(20,16,10,.34) 72%)}
+.hud #vehB{right:32px;bottom:122px;width:56px;height:56px;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.34),rgba(20,16,10,.34) 72%)}.hud #tb{right:190px;bottom:8px;width:52px;height:52px;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.34),rgba(20,16,10,.34) 72%)}
+.hud #bb.on{background:radial-gradient(circle at 38% 28%,#b6f08c,#3fa52a 60%,#226913)}.hud #bb.on .i3{opacity:0}.hud #bb.on::after{content:"";position:absolute;left:21px;top:10px;width:13px;height:25px;border:solid #fff;border-width:0 7px 7px 0;transform:rotate(42deg);border-radius:2px}
+.hud .abdg{border:0;background:#fff;color:#2b1a0e;line-height:20px;top:-3px;right:-3px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.joy{border:2.5px solid rgba(255,255,255,.6);background:rgba(20,16,10,.22);box-shadow:none}.joy i{border:0;box-shadow:0 3px 7px rgba(0,0,0,.35),inset 0 2px 3px #fff}.joy.aim{background:rgba(20,16,10,.22)}.joy.aim i{box-shadow:0 3px 7px rgba(0,0,0,.35),inset 0 2px 3px rgba(255,255,255,.5)}
+/* barra de construir, como a de itens do Minecraft */
+.hud .bcx{left:50%;right:auto;transform:translateX(-50%);width:min(47vw,440px);align-items:center;gap:3px;bottom:calc(env(safe-area-inset-bottom,0px) + 5px)}.hud .ptab{display:none}
+.hud .pal{width:100%;box-sizing:border-box;padding:4px;gap:4px;background:none;border:0;box-shadow:none;border-radius:0}
+.hud .opt{width:54px;margin:0;padding:2px 2px 0;border:0;border-radius:9px;background:rgba(20,16,10,.46);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}.hud .opt i{height:41px;background:none!important;border:0;box-shadow:none!important}.hud .opt i .i3{width:42px;height:42px;filter:none}.hud .opt b{display:none}
+.hud .opt small{display:block;margin:0;padding:0;background:none!important;border:0;font:400 14px/15px var(--toy);color:#ffe28a;-webkit-text-stroke:2.5px rgba(20,14,8,.8);paint-order:stroke fill}.hud .opt small .mi{width:14px;height:14px;vertical-align:-3px}
+.hud .opt.on{transform:none;background:rgba(20,16,10,.5);box-shadow:inset 0 0 0 3px #ffd23f}.hud .opt.lock{filter:none}.hud .opt.lock i{opacity:.45;filter:grayscale(.7)}.hud .opt.lock small{color:#ff9d8c}
+.hud .bhint{align-self:center;background:none;border:0;box-shadow:none;color:#fff;font:700 13px/1.2 var(--body);-webkit-text-stroke:2.5px rgba(20,14,8,.7);paint-order:stroke fill;text-align:center;padding:0}.hud .bhint b{color:#ffd23f}
+/* ordens do exército em volta do botão */
+.hud .armp{inset:auto max(10px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) auto;width:330px;height:240px;padding:0;background:none;border:0;box-shadow:none;pointer-events:none;display:block}.hud .armp[hidden]{display:none!important}
+.hud .acm button{position:absolute;pointer-events:auto;width:60px;height:60px;border-radius:50%;border:0;padding:5px;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.4),rgba(20,16,10,.5) 72%)!important;box-shadow:0 0 0 2px rgba(255,255,255,.6),0 3px 8px rgba(0,0,0,.3);display:block;font-size:0}
+.hud .acm button::before{position:absolute;right:66px;top:21px;font:700 15px/1.2 var(--body);color:#fff!important;-webkit-text-stroke:3px rgba(20,14,8,.8);paint-order:stroke fill;white-space:nowrap}
+.hud .acm .c1{right:142px;bottom:166px}.hud .acm .c2{right:182px;bottom:104px}.hud .acm .c3{right:192px;bottom:38px}.hud .acm .c4{right:250px;bottom:-4px}.hud .acm .c1::before{content:"Seguir"}.hud .acm .c2::before{content:"Atacar ali"}.hud .acm .c3::before{content:"Defender aqui"}.hud .acm .c4::before{content:"Recuar"}
+.hud .acm button.on{box-shadow:0 0 0 3px #ffd23f}.hud .acm button.hov,.hud .acm button:active{transform:scale(1.18);box-shadow:0 0 0 4px #fff}
+.hud .agr{position:absolute;right:112px;bottom:234px;pointer-events:auto}.hud .agc{border:0;background:rgba(20,16,10,.5);color:#fff;box-shadow:none;height:32px}.hud .agc.on{background:#ffd23f;color:#2b1a0e}.hud .agc .i3{width:24px;height:24px}
+.hud .ae{position:absolute;right:112px;bottom:274px;white-space:nowrap}
+body.armo .hud #tb,body.armo .hud #bb,body.armo .hud #vehB,body.armo .hud .fire{opacity:.25}
+/* avisos: uma linha curta, sem balão */
+.hud #toast{top:calc(env(safe-area-inset-top,0px) + 40px);background:none;border:0;box-shadow:none;color:#fff;font:700 15px/1.25 var(--body);-webkit-text-stroke:3px rgba(20,14,8,.75);paint-order:stroke fill;max-width:56vw;white-space:normal;text-align:center}.hud #toast::after{display:none}
+.hud #banner{background:none!important;border:0;box-shadow:none;clip-path:none;top:30%;transform:translate(-50%,-50%) scale(.6)}.hud #banner.on{transform:translate(-50%,-50%) scale(1)}.hud #banner .toy{font-size:32px;color:#ffd23f;-webkit-text-stroke:5px rgba(30,18,8,.9);text-shadow:0 3px 6px rgba(0,0,0,.4)}.hud #banner small{color:#fff;font-size:15px;-webkit-text-stroke:3px rgba(20,14,8,.75);paint-order:stroke fill;text-shadow:none}
+.hpb{height:7px;border-radius:3px;background:rgba(15,12,8,.75)}.hpb i{border-radius:2px;background:linear-gradient(#b6f08c,#4fb52f)}
+.card .cin>.i3{width:52px;height:52px;flex:none}.up .i3{width:30px;height:30px}.up .i3.mi,.btn .i3.mi,.gbtn .i3.mi{display:inline-block;width:20px;height:20px}.aq .i3{width:28px;height:28px}
+body.atstart .hud{display:none}
+@media (max-height:360px){.hud .rc{transform:scale(.92)}.hud .armp{transform:scale(.88);transform-origin:100% 100%}.hud .mmw{width:80px;height:80px}.hud #mm{width:70px;height:70px}.sb>i{width:74px}.sb.bo>i{width:48px}}
+@media (max-width:720px){.sb>i{width:58px}.sb.bo>i{width:40px}.score{gap:9px}.sb .i3{width:27px;height:27px}.hud .res .i3{width:27px;height:27px}.hud .tl{gap:7px}}
+body.bld .hud #tb,body.bld .hud #armyB,body.bld .hud #vehB{display:none!important}
+.stats .i3{width:26px;height:26px;display:inline-block;flex:none}
+.hud .cb,.hud #bb,.hud #armyB,.hud #vehB,.hud #tb{background:radial-gradient(circle at 50% 40%,rgba(250,240,215,.5),rgba(24,18,10,.52) 74%);padding:4px}.hud #bb.on{background:radial-gradient(circle at 38% 28%,#b6f08c,#3fa52a 60%,#226913)}
+.hud #banner{top:23%}.hud #banner .toy{font-size:27px}
+.hud #toast:has(+ #banner.on){opacity:0}.hud #banner small{white-space:normal;max-width:60vw}
+@media (max-width:720px){.hud .bcx{width:43vw}.card .cin>.i3{width:36px;height:36px}.card .cin b{font-size:14px}}
