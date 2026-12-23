@@ -1,0 +1,16 @@
+// dinossauro robô de corda: a cabeça gira com o canhão duplo na boca, e tem duas arminhas nos ombros
+function makeDino(){const g=new THREE.Group(),tilt=new THREE.Group(),tg=new THREE.Group();g.add(tilt);const C={g:'#5bab46',d:'#2f6d33',b:'#ffe08a',k:'#29303a',s:'#b9c4ce',o:'#ff8a2a'},S={shininess:80,specular:0x666666};
+  mesh(rbox(5.4,3.5,3.5,.9),C.g,-.4,3.6,0,tilt,S).rotation.z=.12;mesh(rbox(4,2.4,3.1,.8),C.b,.7,2.9,0,tilt,S);mesh(rbox(3,2.8,3,.7),C.g,1.6,4.5,0,tilt,S);
+  for(const s of[-1,1]){mesh(rbox(2.7,2.9,1.3,.55),C.d,-.7,2.8,2*s,tilt,S);const wh=mesh(CY(.75,.75,1.5,20),C.s,-.8,2.9,2.05*s,tilt,{shininess:130,specular:0xffffff});wh.rotation.x=Math.PI/2;mesh(rbox(1.2,1.9,1.1,.35),C.g,-.4,1.3,2.1*s,tilt,S);mesh(rbox(3.4,.8,1.7,.3),C.d,.4,.45,2.15*s,tilt,S);
+    for(let k=0;k<3;k++){const c=mesh(geo('dclaw',()=>new THREE.ConeGeometry(.24,.8,10)),'#fff6dc',2.2,.35,2.15*s+(k-1)*.55,tilt,S);c.rotation.z=-Math.PI/2}
+    const arm=mesh(rbox(1.7,.5,.5,.2),C.d,3.2,3.6,1.45*s,tilt,S);arm.rotation.z=-.5;for(let k=0;k<5;k++)mesh(SP(.13,8,6),C.s,-2+k*.9,4.7,1.72*s,tilt,{shininess:140})}
+  for(let k=0;k<6;k++){const w=2.5-k*.38;mesh(rbox(1.35,w,w,.3),k%2?C.d:C.g,-3.4-k*1.05,3.7+k*.16,0,tilt,S)}
+  for(let k=0;k<8;k++){const c=mesh(geo('dspk',()=>new THREE.ConeGeometry(.55,1.3,4)),C.o,1.6-k*1.25,(k<4?5.9-k*.12:5.2-(k-4)*.28),0,tilt,S);c.scale.z=.4}
+  const key=new THREE.Group();key.position.set(-2.1,5.3,0);tilt.add(key);mesh(CY(.17,.17,1.5,10),'#f2c230',0,.7,0,key,{shininess:140,specular:0xffffff});for(const s of[-1,1])mesh(geo('keyloop',()=>new THREE.TorusGeometry(.62,.2,10,22)),'#f2c230',0,1.8,.62*s,key,{shininess:140,specular:0xffffff}).rotation.y=Math.PI/2;
+  tg.position.y=4.4;tilt.add(tg);mesh(CY(1.15,1.35,1.8,22),C.d,1.5,1.2,0,tg,S).rotation.z=-.35;for(let k=0;k<3;k++)mesh(geo('dring',()=>new THREE.TorusGeometry(1.18,.12,8,24)),C.s,1.4+k*.16,.75+k*.45,0,tg,{shininess:130}).rotation.set(Math.PI/2,.35,0);
+  mesh(rbox(4,1.9,2.9,.6),C.g,3.5,2.4,0,tg,S);mesh(rbox(2.6,1.3,2.4,.4),C.g,5.4,2.1,0,tg,S);const jaw=mesh(rbox(4,.7,2.3,.25),C.b,4.4,.35,0,tg,S);jaw.rotation.z=-.1;
+  for(const s of[-1,1]){for(let k=0;k<5;k++){const a=mesh(geo('dth',()=>new THREE.ConeGeometry(.19,.55,6)),'#ffffff',4+k*.6,1.35,1.1*s,tg);a.rotation.x=Math.PI;mesh(geo('dth'),'#ffffff',4+k*.55,.85,1*s,tg)}
+    mesh(CY(.62,.62,.3,20),C.k,3.7,3.1,1.42*s,tg).rotation.x=Math.PI/2;mesh(SP(.45,16,12),'#ff4a2a',3.75,3.1,1.5*s,tg,{emissive:'#ff3a10',emissiveIntensity:.8,shininess:140});const br=mesh(rbox(1.5,.35,.6,.12),C.d,3.8,3.75,1.35*s,tg,S);br.rotation.z=-.25;
+    const b=mesh(CY(.26,.32,3.6,16),C.k,5.4,.95,.6*s,tg,{shininess:100});b.rotation.z=Math.PI/2;const mz=mesh(CY(.42,.42,.6,14),C.s,7,.95,.6*s,tg,{shininess:120});mz.rotation.z=Math.PI/2;mesh(SP(.18,8,6),C.k,6.6,2.6,.6*s,tg)}
+  const sg=[];for(const s of[-1,1]){const t=new THREE.Group();t.position.set(2.2,5.6,1.9*s);tilt.add(t);mesh(SP(.55,16,12),C.o,0,0,0,t,{shininess:90}).scale.y=.7;const mg=mesh(CY(.1,.12,1.4,10),C.k,.85,.08,0,t,{shininess:90});mg.rotation.z=Math.PI/2;sg.push(t)}
+  scene.add(g);PROT.add(tg);PROT.add(key);sg.forEach(t=>PROT.add(t));mergeGroup(tilt);PROT.delete(tg);mergeGroup(tg);PROT.add(tg);PROT.add(tilt);return{g,tilt,tg,sg,key}}

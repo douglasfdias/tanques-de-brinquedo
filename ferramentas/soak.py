@@ -2,6 +2,7 @@
 import sys, json, time
 from playwright.sync_api import sync_playwright
 html, mins, mode = sys.argv[1], float(sys.argv[2]), sys.argv[3]
+scn = sys.argv[5] if len(sys.argv) > 5 else ''
 shoot = len(sys.argv) > 4 and sys.argv[4] == '1'
 THREE = open('/home/claude/game/three.min.js').read()
 INIT = """
@@ -21,6 +22,7 @@ with sync_playwright() as p:
     pg.route('**/three.min.js', lambda r: r.fulfill(body=THREE, content_type='application/javascript'))
     pg.route('**/fonts.googleapis.com/**', lambda r: r.fulfill(body=open('/home/claude/tools/fonts.css').read(),content_type='text/css'))
     pg.add_init_script(INIT)
+    if scn: pg.add_init_script("try{sessionStorage.setItem('tq_scn','%s')}catch(e){}"%scn)
     pg.goto('file://'+html)
     pg.wait_for_function('window.__dbg', timeout=60000)
     # pula renderização na maior parte dos quadros para a simulação andar rápido
