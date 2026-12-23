@@ -49,3 +49,4 @@ Preparação (num ambiente novo):
 - `edgetest.py <html> [pontos] [tank|dig]`: tanque colado na beira da água, mede onde trava.
 - `cmdtest.py <html> facil|normal|dificil <minutos> 0|1`: batalha sem ondas, lista os ataques do computador.
 - `hudshot.py <html> <saida> <L> <A>`: capturas do HUD novo.
+- `patch13.py` (22/12): sobre o patch12, sem aliança, ondas opcionais, computador catador, andar no canto. `ecotest.py <html> <dif> <min> 0|1`: o computador cata o que está no chão?
